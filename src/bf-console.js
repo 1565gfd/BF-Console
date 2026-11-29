@@ -12,8 +12,9 @@
   const VERSION = "1.0.0";
   const GLOBAL_KEY = "__BF_CONSOLE__";
 
-  if (window[GLOBAL_KEY]) {
-    console.info(`[BF Console] v${VERSION} is already loaded. Try bf.help().`);
+  // Never overwrite globals that may belong to the website.
+  if ("bf" in window || GLOBAL_KEY in window) {
+    console.warn("[BF Console] Не удалось установить BF Console: window.bf или window.__BF_CONSOLE__ уже занято.");
     return;
   }
 
@@ -56,6 +57,48 @@
 
   function safeText(value, max = 120) {
     return String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
+  }
+
+  const SENSITIVE_PARAM = /(?:token|secret|password|passwd|auth|session|cookie|api[-_]?key|access[-_]?key|signature|sig|credential|code|jwt|assertion|client[-_]?secret|state|ticket)/i;
+
+  // Redact likely credentials from query strings and URL fragments before display.
+  function sanitizeUrl(rawUrl) {
+    try {
+      const url = new URL(String(rawUrl), location.href);
+      if (url.username) url.username = "[REDACTED]";
+      if (url.password) url.password = "[REDACTED]";
+      for (const key of [...url.searchParams.keys()]) {
+        if (SENSITIVE_PARAM.test(key)) url.searchParams.set(key, "[REDACTED]");
+      }
+      if (url.hash && url.hash.includes("=")) {
+        const prefix = url.hash.startsWith("#/") ? "#/" : "#";
+        const params = new URLSearchParams(url.hash.slice(prefix.length));
+        let changed = false;
+        for (const key of [...params.keys()]) {
+          if (SENSITIVE_PARAM.test(key)) {
+            params.set(key, "[REDACTED]");
+            changed = true;
+          }
+        }
+        if (changed) url.hash = prefix + params.toString();
+      }
+      return url.href;
+    } catch {
+      return "[INVALID URL]";
+    }
+  }
+
+  function getStorageKeys(storageName) {
+    try {
+      const storage = window[storageName];
+      const keys = [];
+      for (let index = 0; index < storage.length; index += 1) {
+        keys.push(storage.key(index));
+      }
+      return { available: true, keys };
+    } catch {
+      return { available: false, keys: [], error: "Недоступно браузеру" };
+    }
   }
 
   register("help", "Показать команды, доступные на этом сайте", () => {
@@ -103,7 +146,7 @@
     const result = {
       site: detectedSite,
       hostname,
-      url: location.href,
+      url: sanitizeUrl(location.href),
       title: document.title
     };
     console.info("[BF Console] Текущий сайт", result);
@@ -113,7 +156,7 @@
   register("inspect", "Краткая диагностика текущей страницы", () => {
     const result = {
       title: document.title,
-      url: location.href,
+      url: sanitizeUrl(location.href),
       readyState: document.readyState,
       language: document.documentElement.lang || "(не задан)",
       viewport: `${innerWidth} × ${innerHeight}`,
@@ -130,11 +173,11 @@
 
   register("url", "Показать компоненты URL текущей страницы", () => {
     const result = {
-      href: location.href,
+      href: sanitizeUrl(location.href),
       origin: location.origin,
       pathname: location.pathname,
-      search: location.search,
-      hash: location.hash
+      search: new URL(sanitizeUrl(location.href)).search,
+      hash: new URL(sanitizeUrl(location.href)).hash
     };
     console.info(result);
     return result;
@@ -171,17 +214,10 @@
     }
   }, { tags: ["selector", "dom", "элементы"] });
 
-  register("storage", "Показать имена ключей хранилищ, не раскрывая значения", () => {
-    const getKeys = storage => {
-      try {
-        return Array.from({ length: storage.length }, (_, index) => storage.key(index));
-      } catch {
-        return ["Недоступно браузеру"];
-      }
-    };
+  register("storage", "Показать имена ключей доступных хранилищ, не раскрывая значения", () => {
     const result = {
-      localStorageKeys: getKeys(localStorage),
-      sessionStorageKeys: getKeys(sessionStorage)
+      localStorage: getStorageKeys("localStorage"),
+      sessionStorage: getStorageKeys("sessionStorage")
     };
     console.info("[BF Console] Значения хранилищ намеренно скрыты.", result);
     return result;
@@ -195,7 +231,7 @@
 
   register("network", "Показать последние ресурсы из Performance API", () => {
     const resources = performance.getEntriesByType("resource").slice(-60).map(entry => ({
-      url: entry.name,
+      url: sanitizeUrl(entry.name),
       type: entry.initiatorType,
       durationMs: Math.round(entry.duration),
       transferSize: entry.transferSize || "недоступно"
@@ -208,14 +244,14 @@
     const links = [...new Set([...document.links].map(link => link.href).filter(href => {
       try { return new URL(href).origin !== location.origin; }
       catch { return false; }
-    }))];
+    }).map(sanitizeUrl))];
     table(links.slice(0, 150).map(url => ({ url })));
     return links;
   }, { tags: ["links", "ссылки"] });
 
   register("images", "Показать изображения и их размеры", () => {
     const images = [...document.images].map(image => ({
-      src: image.currentSrc || image.src,
+      src: sanitizeUrl(image.currentSrc || image.src),
       alt: safeText(image.alt, 100),
       width: image.naturalWidth,
       height: image.naturalHeight,
@@ -275,7 +311,7 @@
     const result = {
       title: document.title,
       appDetected: Boolean(document.querySelector("#app-mount")),
-      url: location.href
+      url: sanitizeUrl(location.href)
     };
     console.info("[BF Console] Discord page info", result);
     return result;
