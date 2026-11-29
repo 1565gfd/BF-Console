@@ -6,8 +6,8 @@ WebForge Console is a JavaScript file that you manually run in a desktop browser
 
 ## 1. Prepare WebForge Console
 
-1. Open the official [WebForge Console repository](https://github.com/1565gfd/WebForge-Console).
-2. Open [src/webforge-console.js](../src/webforge-console.js).
+1. Open the official [WebForge Console repository](https://github.com/1565gfd/BF-Console).
+2. Open [src/bf-console.js](../src/bf-console.js).
 3. Select and copy the complete file contents.
 4. Open the website where you want to use WebForge Console.
 5. Open that browser's Developer Tools and select its **Console** panel.
