@@ -14,19 +14,19 @@ WebForge Console provides:
 
 1. Open a website.
 2. Open DevTools (`F12`) and select **Console**.
-3. Open [`src/bf-console.js`](src/bf-console.js), copy its full contents, paste into the console, and press Enter.
+3. Open [`src/webforge-console.js`](src/webforge-console.js), copy its full contents, paste into the console, and press Enter.
 4. Run:
 
 ```js
-bf.help()
+webforge.help()
 ```
 
 Search commands:
 
 ```js
-bf.search("github")
-bf.search("storage")
-bf.search("images")
+webforge.search("github")
+webforge.search("storage")
+webforge.search("images")
 ```
 
 ## Browser setup
@@ -57,16 +57,16 @@ The following browsers use Chromium DevTools. The steps are almost identical:
    - **macOS:** press `Option + Command + J`.
    - You can also open the browser menu and choose **More tools → Developer tools** (the menu wording may vary).
 3. Select the **Console** tab if it is not already selected.
-4. Open [`src/bf-console.js`](src/bf-console.js) in this repository.
+4. Open [`src/webforge-console.js`](src/webforge-console.js) in this repository.
 5. Copy the entire file, paste it into the Console, and press **Enter**.
-6. Check that WebForge Console loaded by running `bf.help()`.
+6. Check that WebForge Console loaded by running `webforge.help()`.
 
 ### Mozilla Firefox
 
 1. Open the target website.
 2. Press `Ctrl + Shift + K` on Windows/Linux or `Option + Command + K` on macOS.
-3. Open [`src/bf-console.js`](src/bf-console.js), copy the full file, paste it into the Web Console, and press **Enter**.
-4. Run `bf.help()` to verify that it loaded.
+3. Open [`src/webforge-console.js`](src/webforge-console.js), copy the full file, paste it into the Web Console, and press **Enter**.
+4. Run `webforge.help()` to verify that it loaded.
 
 ### Tor Browser
 
@@ -74,8 +74,8 @@ Tor Browser is based on Firefox.
 
 1. Open the target website.
 2. Open the Web Console with `Ctrl + Shift + K` (Windows/Linux) or `Option + Command + K` (macOS).
-3. Paste the complete contents of [`src/bf-console.js`](src/bf-console.js) and press **Enter**.
-4. Run `bf.help()`.
+3. Paste the complete contents of [`src/webforge-console.js`](src/webforge-console.js) and press **Enter**.
+4. Run `webforge.help()`.
 
 Tor Browser's privacy settings and site protections may limit some browser APIs or page information. WebForge Console does not disable or bypass those protections.
 
@@ -88,7 +88,7 @@ The following browsers generally use Firefox-style developer tools:
 - Floorp
 - Zen Browser
 
-Open the browser's Web Console (usually `Ctrl + Shift + K` on Windows/Linux; macOS shortcuts may vary), paste the complete contents of [`src/bf-console.js`](src/bf-console.js), and press **Enter**. Then run `bf.help()`.
+Open the browser's Web Console (usually `Ctrl + Shift + K` on Windows/Linux; macOS shortcuts may vary), paste the complete contents of [`src/webforge-console.js`](src/webforge-console.js), and press **Enter**. Then run `webforge.help()`.
 
 If the shortcut differs, open the browser menu and look for **Web Developer**, **Developer Tools**, or **Browser Tools**, then select **Web Console**.
 
@@ -97,8 +97,8 @@ If the shortcut differs, open the browser menu and look for **Web Developer**, *
 1. Open Safari settings and enable the **Show features for web developers** / **Show Develop menu in menu bar** option. The wording depends on the Safari version.
 2. Open the target website.
 3. From the menu bar, choose **Develop → Show JavaScript Console**.
-4. Paste the complete contents of [`src/bf-console.js`](src/bf-console.js) and press **Return**.
-5. Run `bf.help()`.
+4. Paste the complete contents of [`src/webforge-console.js`](src/webforge-console.js) and press **Return**.
+5. Run `webforge.help()`.
 
 ### Mobile browsers
 
@@ -118,20 +118,20 @@ For more detailed platform notes and troubleshooting, see the [Browser and Opera
 
 | Command | Description |
 |---|---|
-| `bf.help()` | List commands available on the current site |
-| `bf.search("term")` | Search command names, descriptions and tags |
-| `bf.about("inspect")` | Describe a command |
-| `bf.site()` | Detect the current website |
-| `bf.inspect()` | Summarize the current page |
-| `bf.url()` | Show URL components |
-| `bf.elements()` | Count common HTML elements |
-| `bf.find("button")` | Find DOM elements using a CSS selector |
-| `bf.storage()` | List LocalStorage/SessionStorage key names only |
-| `bf.cookies()` | List names of cookies visible to `document.cookie` only |
-| `bf.network()` | List recent Resource Timing entries |
-| `bf.links()` | List external links |
-| `bf.images()` | List images and dimensions |
-| `bf.copyurl()` | Copy the current page URL, if clipboard access is allowed |
+| `webforge.help()` | List commands available on the current site |
+| `webforge.search("term")` | Search command names, descriptions and tags |
+| `webforge.about("inspect")` | Describe a command |
+| `webforge.site()` | Detect the current website |
+| `webforge.inspect()` | Summarize the current page |
+| `webforge.url()` | Show URL components |
+| `webforge.elements()` | Count common HTML elements |
+| `webforge.find("button")` | Find DOM elements using a CSS selector |
+| `webforge.storage()` | List LocalStorage/SessionStorage key names only |
+| `webforge.cookies()` | List names of cookies visible to `document.cookie` only |
+| `webforge.network()` | List recent Resource Timing entries |
+| `webforge.links()` | List external links |
+| `webforge.images()` | List images and dimensions |
+| `webforge.copyurl()` | Copy the current page URL, if clipboard access is allowed |
 
 ## Site-specific commands
 
@@ -139,18 +139,18 @@ These commands are available only on matching hostnames:
 
 | Website | Command |
 |---|---|
-| GitHub | `bf.github.repos()` |
-| YouTube | `bf.youtube.videos()` |
-| Google | `bf.google.results()` |
-| Discord | `bf.discord.info()` |
-| Reddit | `bf.reddit.posts()` |
-| Stack Overflow | `bf.stackoverflow.questions()` |
+| GitHub | `webforge.github.repos()` |
+| YouTube | `webforge.youtube.videos()` |
+| Google | `webforge.google.results()` |
+| Discord | `webforge.discord.info()` |
+| Reddit | `webforge.reddit.posts()` |
+| Stack Overflow | `webforge.stackoverflow.questions()` |
 
 Site commands inspect the DOM already rendered in the current tab. Website redesigns may require updating selectors.
 
 ## Add a command
 
-In `src/bf-console.js`, add a `register(...)` call before the `const api = { ... }` section:
+In `src/webforge-console.js`, add a `register(...)` call before the `const api = { ... }` section:
 
 ```js
 register(
@@ -165,7 +165,7 @@ It becomes available as:
 
 ```js
 bf.hello()
-bf.search("demo")
+webforge.search("demo")
 ```
 
 For a site-specific command, pass a `sites` option:
@@ -179,7 +179,7 @@ register(
 );
 ```
 
-Then call `bf.github.mycheck()` on GitHub.
+Then call `webforge.github.mycheck()` on GitHub.
 
 ## Security model
 
@@ -191,14 +191,14 @@ Then call `bf.github.mycheck()` on GitHub.
 - The built-in commands are observational. They do not submit forms, change account settings, delete data, or bypass access controls.
 - Storage and cookie commands show names only, never values.
 - The library does not read passwords, authentication tokens, private messages, or server-side databases.
-- `bf.find()` returns DOM element references to the local DevTools console because inspecting elements is its purpose. Do not share console output if the page contains private information.
+- `webforge.find()` returns DOM element references to the local DevTools console because inspecting elements is its purpose. Do not share console output if the page contains private information.
 - Browser APIs and site policies may restrict access to some information.
 - Only run code you have reviewed. A page's own scripts and browser extensions remain outside WebForge Console's security guarantees.
 
 ## Project structure
 
 ```text
-BF-Console/
+WebForge-Console/
 ├── src/
 │   └── webforge-console.js
 ├── docs/
