@@ -122,7 +122,6 @@ BF-Console/
 ├── .gitignore
 ├── CONTRIBUTING.md
 ├── LICENSE
-├── SECURITY.md
 ├── README.md
 └── SECURITY.md
 ```
