@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve BF Console!
+Thanks for helping improve WebForge Console!
 
 1. Keep universal commands site-independent.
 2. Put site-specific commands behind an explicit `sites` allow-list.
