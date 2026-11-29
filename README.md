@@ -129,6 +129,7 @@ BF-Console/
 ├── tests/
 │   └── smoke-test.md
 ├── .gitignore
+├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
