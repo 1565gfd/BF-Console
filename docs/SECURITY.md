@@ -8,6 +8,9 @@ BitForge's Console is designed as a local, manually loaded DevTools helper.
 - Storage and cookie inspection is intentionally limited to key/name listing.
 - Do not add commands that extract credentials, bypass authentication, or access data the current user is not authorized to view.
 
+## Custom commands
+Commands added with `bf.add()` run your own code in the page context and live only until the page reloads. Command and alias names are validated so they cannot overwrite built-in commands or JavaScript object internals, but the handler itself is trusted code: only add handlers you wrote or have reviewed.
+
 ## Running commands
 JavaScript pasted into DevTools runs with the privileges of the page context. Review the source before running it. Do not paste unknown scripts from strangers.
 

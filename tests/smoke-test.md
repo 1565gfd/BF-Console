@@ -21,3 +21,8 @@ Run BitForge's Console on a generic website and on each supported website.
 - [ ] Storage access errors are isolated per storage object.
 - [ ] Existing `window.bf` and `window.__BF_CONSOLE__` globals are not overwritten.
 - [ ] Console messages and command descriptions are in English.
+- [ ] `bf.add("hello", () => "hi", { alias: "h" })` works, and both `bf.hello()` and `bf.h()` return `"hi"`.
+- [ ] `bf.alias("i", "inspect")` works, and `bf.command("i")` runs `bf.inspect()`.
+- [ ] `bf.help()` shows aliases next to their commands.
+- [ ] Rejected names (`bf.add("toString", ...)`, `bf.add("a..b", ...)`, `bf.alias("help", "inspect")`) throw an error and leave no new command behind.
+- [ ] Custom commands and aliases disappear after a page reload.

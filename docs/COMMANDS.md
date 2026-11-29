@@ -6,7 +6,9 @@ All commands run in the context of the currently open page.
 - `bf.help()` — list commands available on this website.
 - `bf.search("text")` — search by command name, description, tag, or supported site.
 - `bf.about("command")` — show one command's description and availability.
-- `bf.list()` — return metadata for available commands.
+- `bf.list()` — return metadata for available commands, including their aliases.
+- `bf.run("name", ...args)` — run a command by its full name or alias (`bf.command()` does the same).
+- `bf.version` — the installed version string.
 
 ## Universal
 - `bf.site()`

@@ -181,7 +181,9 @@ bf.command("i");
 `bf.add(name, handler, options)` accepts optional `description`, `tags`, `sites`, and `alias` metadata.
 `bf.alias(shortName, commandName)` creates an alias for an existing command. `bf.command(name, ...args)` runs a command by its full name or alias.
 
-Custom commands and aliases exist only in the current page session and are cleared when the page reloads. Alias names cannot overwrite existing API methods.
+Custom commands and aliases exist only in the current page session and are cleared when the page reloads.
+
+Naming rules: a command name uses letters, numbers, and underscores, optionally grouped with dots (`tools.ping`), and each part starts with a letter. An alias is a single such word. Names already used by a command, alias, namespace, or API method (`help`, `run`, `github`, ...) and names that match JavaScript object internals (`toString`, `constructor`, `__proto__`, ...) are rejected. A rejected `bf.add()` or `bf.alias()` call changes nothing. Commands and aliases that were added successfully are read-only for the rest of the session.
 
 ## Security model
 
