@@ -1,8 +1,8 @@
 {
   "name": "bf-console",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
-  "description": "Universal Web Toolkit for DevTools",
+  "description": "BitForge's Console — Universal Web Toolkit",
   "scripts": {
     "test": "node --test"
   },
