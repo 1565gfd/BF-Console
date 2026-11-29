@@ -1,14 +1,14 @@
-# BF Console
+# BitForge's Console
 
 **Universal Web Toolkit for DevTools** — a small JavaScript command library you can load manually in the browser's developer console.
 
-BF Console provides:
+BitForge's Console provides:
 - universal read-only page inspection commands;
 - site-specific command packs for supported websites;
 - searchable command discovery;
 - a simple registry for adding your own commands.
 
-> BF Console is a browser-page helper, not a browser extension. Paste the script again after a page reload or when you navigate to another site.
+> BitForge's Console is a browser-page helper, not a browser extension. Paste the script again after a page reload or when you navigate to another site.
 
 ## Quick start
 
@@ -33,7 +33,7 @@ bf.search("images")
 
 These instructions appear on the repository front page so you can get started without opening a separate guide.
 
-BF Console works in desktop browsers that provide a JavaScript developer console. It is a manually loaded script, not an extension.
+BitForge's Console works in desktop browsers that provide a JavaScript developer console. It is a manually loaded script, not an extension.
 
 ### Chromium-based browsers
 
@@ -51,7 +51,7 @@ The following browsers use Chromium DevTools. The steps are almost identical:
 
 **Steps:**
 
-1. Open the website where you want to use BF Console.
+1. Open the website where you want to use BitForge's Console.
 2. Open Developer Tools:
    - **Windows/Linux:** press `F12` or `Ctrl + Shift + J` to open the Console.
    - **macOS:** press `Option + Command + J`.
@@ -59,7 +59,7 @@ The following browsers use Chromium DevTools. The steps are almost identical:
 3. Select the **Console** tab if it is not already selected.
 4. Open [`src/bf-console.js`](src/bf-console.js) in this repository.
 5. Copy the entire file, paste it into the Console, and press **Enter**.
-6. Check that BF Console loaded by running `bf.help()`.
+6. Check that BitForge's Console loaded by running `bf.help()`.
 
 ### Mozilla Firefox
 
@@ -77,7 +77,7 @@ Tor Browser is based on Firefox.
 3. Paste the complete contents of [`src/bf-console.js`](src/bf-console.js) and press **Enter**.
 4. Run `bf.help()`.
 
-Tor Browser's privacy settings and site protections may limit some browser APIs or page information. BF Console does not disable or bypass those protections.
+Tor Browser's privacy settings and site protections may limit some browser APIs or page information. BitForge's Console does not disable or bypass those protections.
 
 ### Firefox-based alternative browsers
 
@@ -102,11 +102,11 @@ If the shortcut differs, open the browser menu and look for **Web Developer**, *
 
 ### Mobile browsers
 
-Most mobile browsers do not provide a normal, built-in developer console that supports this workflow. BF Console is intended primarily for desktop browsers. Mobile remote-debugging workflows depend on the device, operating system, and browser and are not covered by this quick-start guide.
+Most mobile browsers do not provide a normal, built-in developer console that supports this workflow. BitForge's Console is intended primarily for desktop browsers. Mobile remote-debugging workflows depend on the device, operating system, and browser and are not covered by this quick-start guide.
 
 ### Important notes
 
-- Run BF Console on the page where you want to inspect content.
+- Run BitForge's Console on the page where you want to inspect content.
 - The script is not permanently installed. Run it again after reloading the page or navigating to another website.
 - Browser versions, settings, extensions, and website policies can affect DevTools behavior.
 - Some browser APIs or page data may be unavailable due to permissions, privacy protections, or cross-origin restrictions.
@@ -156,7 +156,7 @@ In `src/bf-console.js`, add a `register(...)` call before the `const api = { ...
 register(
   "hello",
   "Print a friendly message",
-  () => console.log("Hello from BF Console!"),
+  () => console.log("Hello from BitForge's Console!"),
   { tags: ["example", "demo"] }
 );
 ```
@@ -185,15 +185,15 @@ Then call `bf.github.mycheck()` on GitHub.
 
 - URL output redacts values for common sensitive query and fragment parameter names (for example, tokens, secrets, session IDs, API keys and authorization codes). This is best-effort protection, not a guarantee that every secret-bearing URL is detected.
 - Storage inspection handles LocalStorage and SessionStorage access failures independently.
-- BF Console refuses to install if either `window.bf` or `window.__BF_CONSOLE__` is already present.
+- BitForge's Console refuses to install if either `window.bf` or `window.__BF_CONSOLE__` is already present.
 - Run automated tests with `npm test`; GitHub Actions runs them on pushes and pull requests.
-- No remote script loading, telemetry, analytics, or network transmission is performed by BF Console.
+- No remote script loading, telemetry, analytics, or network transmission is performed by BitForge's Console.
 - The built-in commands are observational. They do not submit forms, change account settings, delete data, or bypass access controls.
 - Storage and cookie commands show names only, never values.
 - The library does not read passwords, authentication tokens, private messages, or server-side databases.
 - `bf.find()` returns DOM element references to the local DevTools console because inspecting elements is its purpose. Do not share console output if the page contains private information.
 - Browser APIs and site policies may restrict access to some information.
-- Only run code you have reviewed. A page's own scripts and browser extensions remain outside BF Console's security guarantees.
+- Only run code you have reviewed. A page's own scripts and browser extensions remain outside BitForge's Console's security guarantees.
 
 ## Project structure
 
