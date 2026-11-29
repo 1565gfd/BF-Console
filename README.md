@@ -14,7 +14,7 @@ WebForge Console provides:
 
 1. Open a website.
 2. Open DevTools (`F12`) and select **Console**.
-3. Open [`src/webforge-console.js`](src/webforge-console.js), copy its full contents, paste into the console, and press Enter.
+3. Open [`src/bf-console.js`](src/bf-console.js), copy its full contents, paste into the console, and press Enter.
 4. Run:
 
 ```js
@@ -57,7 +57,7 @@ The following browsers use Chromium DevTools. The steps are almost identical:
    - **macOS:** press `Option + Command + J`.
    - You can also open the browser menu and choose **More tools → Developer tools** (the menu wording may vary).
 3. Select the **Console** tab if it is not already selected.
-4. Open [`src/webforge-console.js`](src/webforge-console.js) in this repository.
+4. Open [`src/bf-console.js`](src/bf-console.js) in this repository.
 5. Copy the entire file, paste it into the Console, and press **Enter**.
 6. Check that WebForge Console loaded by running `bf.help()`.
 
@@ -65,7 +65,7 @@ The following browsers use Chromium DevTools. The steps are almost identical:
 
 1. Open the target website.
 2. Press `Ctrl + Shift + K` on Windows/Linux or `Option + Command + K` on macOS.
-3. Open [`src/webforge-console.js`](src/webforge-console.js), copy the full file, paste it into the Web Console, and press **Enter**.
+3. Open [`src/bf-console.js`](src/bf-console.js), copy the full file, paste it into the Web Console, and press **Enter**.
 4. Run `bf.help()` to verify that it loaded.
 
 ### Tor Browser
@@ -74,7 +74,7 @@ Tor Browser is based on Firefox.
 
 1. Open the target website.
 2. Open the Web Console with `Ctrl + Shift + K` (Windows/Linux) or `Option + Command + K` (macOS).
-3. Paste the complete contents of [`src/webforge-console.js`](src/webforge-console.js) and press **Enter**.
+3. Paste the complete contents of [`src/bf-console.js`](src/bf-console.js) and press **Enter**.
 4. Run `bf.help()`.
 
 Tor Browser's privacy settings and site protections may limit some browser APIs or page information. WebForge Console does not disable or bypass those protections.
@@ -88,7 +88,7 @@ The following browsers generally use Firefox-style developer tools:
 - Floorp
 - Zen Browser
 
-Open the browser's Web Console (usually `Ctrl + Shift + K` on Windows/Linux; macOS shortcuts may vary), paste the complete contents of [`src/webforge-console.js`](src/webforge-console.js), and press **Enter**. Then run `bf.help()`.
+Open the browser's Web Console (usually `Ctrl + Shift + K` on Windows/Linux; macOS shortcuts may vary), paste the complete contents of [`src/bf-console.js`](src/bf-console.js), and press **Enter**. Then run `bf.help()`.
 
 If the shortcut differs, open the browser menu and look for **Web Developer**, **Developer Tools**, or **Browser Tools**, then select **Web Console**.
 
@@ -97,7 +97,7 @@ If the shortcut differs, open the browser menu and look for **Web Developer**, *
 1. Open Safari settings and enable the **Show features for web developers** / **Show Develop menu in menu bar** option. The wording depends on the Safari version.
 2. Open the target website.
 3. From the menu bar, choose **Develop → Show JavaScript Console**.
-4. Paste the complete contents of [`src/webforge-console.js`](src/webforge-console.js) and press **Return**.
+4. Paste the complete contents of [`src/bf-console.js`](src/bf-console.js) and press **Return**.
 5. Run `bf.help()`.
 
 ### Mobile browsers
@@ -150,7 +150,7 @@ Site commands inspect the DOM already rendered in the current tab. Website redes
 
 ## Add a command
 
-In `src/webforge-console.js`, add a `register(...)` call before the `const api = { ... }` section:
+In `src/bf-console.js`, add a `register(...)` call before the `const api = { ... }` section:
 
 ```js
 register(
@@ -198,7 +198,7 @@ Then call `bf.github.mycheck()` on GitHub.
 ## Project structure
 
 ```text
-WebForge-Console/
+BF-Console/
 ├── src/
 │   └── webforge-console.js
 ├── docs/
