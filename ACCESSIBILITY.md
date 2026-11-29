@@ -1,10 +1,10 @@
 # Accessibility
 
-WebForge Console aims to make its documentation, project workflows, and browser-based tooling understandable and usable by as many people as possible.
+BF Console aims to make its documentation, project workflows, and browser-based tooling understandable and usable by as many people as possible.
 
 ## Current Scope
 
-WebForge Console is a JavaScript toolkit intended to be run from browser developer tools. Its primary interface is the browser's developer-tools console, whose accessibility depends substantially on the browser and assistive technology being used.
+BF Console is a JavaScript toolkit intended to be run from browser developer tools. Its primary interface is the browser's developer-tools console, whose accessibility depends substantially on the browser and assistive technology being used.
 
 We do not currently claim that every command output or every supported browser workflow has been independently audited for accessibility.
 
@@ -30,6 +30,6 @@ Please avoid including personal or sensitive information in public reports.
 
 ## Scope and Limitations
 
-WebForge Console does not control the accessibility of third-party websites or browser developer tools. Accessibility can vary by browser, operating system, extensions, and assistive technology.
+BF Console does not control the accessibility of third-party websites or browser developer tools. Accessibility can vary by browser, operating system, extensions, and assistive technology.
 
 This statement describes the project's current intentions and known scope; it is not a certification of conformance to any accessibility standard.
