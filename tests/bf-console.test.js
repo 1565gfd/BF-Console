@@ -167,7 +167,7 @@ test("runtime source contains English-only text", () => {
 
 test("runtime exposes the expected version and public API", () => {
   const { context } = boot();
-  assert.equal(context.bf.version, "1.0.3");
+  assert.equal(context.bf.version, "1.0.5");
   for (const method of ["help", "search", "about", "run", "list"]) {
     assert.equal(typeof context.bf[method], "function");
   }
@@ -293,4 +293,33 @@ test("Stack Overflow questions without a link are not assigned the current page 
   };
   context.document.querySelectorAll = () => [summary];
   assert.deepEqual(Array.from(context.bf.stackoverflow.questions()), []);
+});
+
+test("custom commands can be added and called by name", () => {
+  const { context } = boot();
+  context.bf.add("hello", value => "hello " + value, { description: "Greeting" });
+  assert.equal(context.bf.hello("Avi"), "hello Avi");
+  assert.ok(context.bf.list().some(command => command.name === "hello"));
+});
+
+test("aliases can invoke built-in commands and generic command dispatch", () => {
+  const { context } = boot();
+  context.bf.alias("i", "inspect");
+  assert.deepEqual(context.bf.i(), context.bf.command("inspect"));
+  assert.deepEqual(context.bf.command("i"), context.bf.inspect());
+  assert.ok(context.bf.list().find(command => command.name === "inspect").aliases.includes("i"));
+});
+
+test("custom commands can define a short alias", () => {
+  const { context } = boot();
+  context.bf.add("greet", name => "Hi " + name, { alias: "g" });
+  assert.equal(context.bf.g("Avi"), "Hi Avi");
+  assert.equal(context.bf.command("g", "Avi"), "Hi Avi");
+});
+
+test("invalid aliases and duplicate names are rejected", () => {
+  const { context } = boot();
+  assert.throws(() => context.bf.alias("bad.name", "inspect"), /Alias must be/);
+  assert.throws(() => context.bf.alias("help", "inspect"), /already in use/);
+  assert.throws(() => context.bf.add("broken", "not a function"), /handler must be a function/);
 });

@@ -30,3 +30,19 @@ All commands run in the context of the currently open page.
 - Stack Overflow: `bf.stackoverflow.questions()`
 
 The exact results depend on what the website has rendered in the current tab.
+
+## Custom commands and aliases
+
+- `bf.add("name", handler, options)` — register a custom command in the current page session.
+- `bf.alias("x", "inspect")` — create a short alias for an existing command.
+- `bf.command("x", ...args)` — execute a command by its full name or alias.
+
+```js
+bf.add("hello", () => "Hello!", { description: "Example command", alias: "h" });
+bf.h();
+bf.command("h");
+bf.alias("i", "inspect");
+bf.i();
+```
+
+Aliases and custom commands are temporary and are cleared on page reload. Alias names cannot replace existing API methods.

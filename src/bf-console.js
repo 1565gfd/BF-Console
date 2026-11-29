@@ -1,6 +1,6 @@
 /*!
  * BitForge's Console — Universal Web Toolkit
- * Version: 1.0.3
+ * Version: 1.0.5
  * License: MIT
  *
  * Load by pasting this file into the DevTools Console.
@@ -9,7 +9,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.0.3";
+  const VERSION = "1.0.5";
   const GLOBAL_KEY = "__BF_CONSOLE__";
 
   // Never overwrite globals that may belong to the website.
@@ -33,6 +33,24 @@
   )?.[0] || "generic";
 
   const registry = new Map();
+  const aliases = new Map();
+
+  function resolveCommandName(name) {
+    const key = String(name || "");
+    return aliases.get(key) || key;
+  }
+
+  function exposeCommand(name) {
+    const parts = name.split(".");
+    let target = api;
+    for (const part of parts.slice(0, -1)) {
+      if (!(part in target)) target[part] = {};
+      target = target[part];
+    }
+    const action = parts[parts.length - 1];
+    if (action in target) return;
+    target[action] = (...args) => api.run(name, ...args);
+  }
 
   function register(name, description, handler, options = {}) {
     if (registry.has(name)) throw new Error(`Duplicate BF command: ${name}`);
@@ -118,7 +136,9 @@
   // Read the literal href attribute. The .href property of an empty anchor resolves
   // to the current page URL, which must never be mistaken for a real item permalink.
   function optionalAnchorUrl(anchor) {
-    return anchor instanceof Element ? sanitizeOptionalUrl(anchor.getAttribute("href")) : "";
+    return anchor && typeof anchor.getAttribute === "function"
+      ? sanitizeOptionalUrl(anchor.getAttribute("href"))
+      : "";
   }
 
   function getStorageKeys(storageName) {
@@ -137,6 +157,7 @@
   register("help", "List commands available on this website", () => {
     const rows = [...registry.values()].filter(isAvailable).map(command => ({
       command: `bf.${command.name}()`,
+      aliases: [...aliases].filter(([, target]) => target === command.name).map(([alias]) => `bf.${alias}()`).join(", "),
       description: command.description,
       tags: command.tags.join(", ")
     }));
@@ -149,7 +170,8 @@
   register("search", "Search commands by name, description, tags, or website", query => {
     const q = safeText(query, 100).toLowerCase();
     const rows = [...registry.values()].filter(isAvailable).filter(command =>
-      !q || [command.name, command.description, ...command.tags, ...command.sites]
+      !q || [command.name, command.description, ...command.tags, ...command.sites,
+        ...[...aliases].filter(([, target]) => target === command.name).map(([alias]) => alias)]
         .join(" ").toLowerCase().includes(q)
     ).map(command => ({
       command: `bf.${command.name}()`,
@@ -160,7 +182,7 @@
   }, { tags: ["find", "search"] });
 
   register("about", "Show details for a command", name => {
-    const command = registry.get(String(name || ""));
+    const command = registry.get(resolveCommandName(name));
     if (!command || !isAvailable(command)) {
       console.warn("[BitForge's Console] Command not found or unavailable on this website.");
       return null;
@@ -388,7 +410,7 @@
     search: query => registry.get("search").handler(query),
     about: name => registry.get("about").handler(name),
     run(name, ...args) {
-      const command = registry.get(String(name));
+      const command = registry.get(resolveCommandName(name));
       if (!command || !isAvailable(command)) {
         console.warn(`[BitForge's Console] Command "${name}" not found or unavailable on this website. Try bf.search("${name}").`);
         return undefined;
@@ -397,20 +419,40 @@
     },
     list() {
       return [...registry.values()].filter(isAvailable).map(({ name, description, sites, tags }) => ({
-        name, description, sites, tags
+        name, description, sites, tags,
+        aliases: [...aliases].filter(([, target]) => target === name).map(([alias]) => alias)
       }));
+    },
+    command(name, ...args) {
+      return api.run(name, ...args);
+    },
+    alias(shortName, targetName) {
+      const alias = String(shortName || "").trim();
+      const target = resolveCommandName(targetName);
+      if (!/^[a-z][a-z0-9_]*$/i.test(alias)) throw new TypeError("Alias must be a short identifier using letters, numbers, or underscores.");
+      if (alias in api || registry.has(alias) || aliases.has(alias)) throw new Error("BF alias is already in use: " + alias);
+      if (!registry.has(target)) throw new Error("BF command not found: " + targetName);
+      aliases.set(alias, target);
+      Object.defineProperty(api, alias, { configurable: true, enumerable: true, writable: false, value: (...args) => api.run(alias, ...args) });
+      return { alias, command: target };
+    },
+    add(name, handler, options = {}) {
+      const commandName = String(name || "").trim();
+      if (!/^[a-z][a-z0-9_.]*$/i.test(commandName)) throw new TypeError("Command name must use letters, numbers, underscores, and optional dot groups.");
+      if (typeof handler !== "function") throw new TypeError("Command handler must be a function.");
+      const parts = commandName.split("."); let target = api;
+      for (const part of parts.slice(0, -1)) { if (!(part in target)) target = {}; else target = target[part]; }
+      if (parts[parts.length - 1] in target || registry.has(commandName)) throw new Error("BF command name is already in use: " + commandName);
+      const description = safeText(options.description || ("Custom command: " + commandName), 160);
+      register(commandName, description, handler, { sites: Array.isArray(options.sites) && options.sites.length ? options.sites : ["all"], tags: Array.isArray(options.tags) ? options.tags : ["custom"] });
+      exposeCommand(commandName);
+      if (options.alias) api.alias(options.alias, commandName);
+      console.info("[BitForge's Console] Custom command added: bf." + commandName + "()");
+      return { name: commandName, description, alias: options.alias || null };
     }
   };
 
-  for (const command of registry.values()) {
-    if (command.name.includes(".")) {
-      const [group, action] = command.name.split(".");
-      api[group] ||= {};
-      api[group][action] = (...args) => api.run(command.name, ...args);
-    } else if (!(command.name in api)) {
-      api[command.name] = (...args) => api.run(command.name, ...args);
-    }
-  }
+  for (const command of registry.values()) exposeCommand(command.name);
 
   Object.defineProperty(window, GLOBAL_KEY, {
     value: api, configurable: true, enumerable: false, writable: false
