@@ -1,6 +1,6 @@
 /*!
  * BF Console — Universal Web Toolkit
- * Version: 1.0.1
+ * Version: 1.0.2
  * License: MIT
  *
  * Load by pasting this file into the DevTools Console.
@@ -9,12 +9,12 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.0.1";
+  const VERSION = "1.0.2";
   const GLOBAL_KEY = "__BF_CONSOLE__";
 
   // Never overwrite globals that may belong to the website.
   if ("bf" in window || GLOBAL_KEY in window) {
-    console.warn("[BF Console] Не удалось установить BF Console: window.bf или window.__BF_CONSOLE__ уже занято.");
+    console.warn("[BF Console] Installation aborted: window.bf or window.__BF_CONSOLE__ is already in use.");
     return;
   }
 
@@ -51,7 +51,7 @@
 
   function table(rows) {
     if (rows.length) console.table(rows);
-    else console.info("[BF Console] Ничего не найдено.");
+    else console.info("[BF Console] No results found.");
     return rows;
   }
 
@@ -97,11 +97,11 @@
       }
       return { available: true, keys };
     } catch {
-      return { available: false, keys: [], error: "Недоступно браузеру" };
+      return { available: false, keys: [], error: "Blocked by the browser" };
     }
   }
 
-  register("help", "Показать команды, доступные на этом сайте", () => {
+  register("help", "List commands available on this website", () => {
     const rows = [...registry.values()].filter(isAvailable).map(command => ({
       command: `bf.${command.name}()`,
       description: command.description,
@@ -109,11 +109,11 @@
     }));
     console.info(`BF Console v${VERSION} · site: ${detectedSite}`);
     table(rows);
-    console.info('Поиск: bf.search("слово") · Подробности: bf.about("command")');
+    console.info('Search: bf.search("term") · Details: bf.about("command")');
     return rows;
-  }, { tags: ["help", "справка"] });
+  }, { tags: ["help", "documentation"] });
 
-  register("search", "Найти команды по имени, описанию, тегам или сайту", query => {
+  register("search", "Search commands by name, description, tags, or website", query => {
     const q = safeText(query, 100).toLowerCase();
     const rows = [...registry.values()].filter(isAvailable).filter(command =>
       !q || [command.name, command.description, ...command.tags, ...command.sites]
@@ -124,12 +124,12 @@
       tags: command.tags.join(", ")
     }));
     return table(rows);
-  }, { tags: ["find", "search", "поиск"] });
+  }, { tags: ["find", "search", "search"] });
 
-  register("about", "Показать описание конкретной команды", name => {
+  register("about", "Show details for a command", name => {
     const command = registry.get(String(name || ""));
     if (!command || !isAvailable(command)) {
-      console.warn("[BF Console] Команда не найдена или недоступна на этом сайте.");
+      console.warn("[BF Console] Command not found or unavailable on this website.");
       return null;
     }
     const result = {
@@ -140,25 +140,25 @@
     };
     console.info(result);
     return result;
-  }, { tags: ["docs", "details", "описание"] });
+  }, { tags: ["docs", "details", "description"] });
 
-  register("site", "Определить сайт и показать подходящие команды", () => {
+  register("site", "Detect the current website and show matching commands", () => {
     const result = {
       site: detectedSite,
       hostname,
       url: sanitizeUrl(location.href),
       title: document.title
     };
-    console.info("[BF Console] Текущий сайт", result);
+    console.info("[BF Console] Current website", result);
     return result;
-  }, { tags: ["domain", "website", "сайт"] });
+  }, { tags: ["domain", "website", "website"] });
 
-  register("inspect", "Краткая диагностика текущей страницы", () => {
+  register("inspect", "Summarize the current page", () => {
     const result = {
       title: document.title,
       url: sanitizeUrl(location.href),
       readyState: document.readyState,
-      language: document.documentElement.lang || "(не задан)",
+      language: document.documentElement.lang || "(not set)",
       viewport: `${innerWidth} × ${innerHeight}`,
       documentSize: `${document.documentElement.scrollWidth} × ${document.documentElement.scrollHeight}`,
       scripts: document.scripts.length,
@@ -167,11 +167,11 @@
       links: document.links.length,
       forms: document.forms.length
     };
-    console.info("[BF Console] Диагностика страницы", result);
+    console.info("[BF Console] Page diagnostics", result);
     return result;
-  }, { tags: ["diagnostics", "page", "анализ"] });
+  }, { tags: ["diagnostics", "page", "inspection"] });
 
-  register("url", "Показать компоненты URL текущей страницы", () => {
+  register("url", "Show the components of the current page URL", () => {
     const result = {
       href: sanitizeUrl(location.href),
       origin: location.origin,
@@ -181,25 +181,25 @@
     };
     console.info(result);
     return result;
-  }, { tags: ["url", "адрес"] });
+  }, { tags: ["url", "address"] });
 
-  register("elements", "Посчитать основные HTML-элементы", () => {
+  register("elements", "Count common HTML elements", () => {
     const selectors = ["header", "nav", "main", "footer", "button", "input", "a", "img", "form", "iframe"];
     const result = Object.fromEntries(selectors.map(selector =>
       [selector, document.querySelectorAll(selector).length]
     ));
     console.table(result);
     return result;
-  }, { tags: ["dom", "html", "элементы"] });
+  }, { tags: ["dom", "html", "elements"] });
 
-  register("find", "Найти элементы по CSS-селектору", selector => {
+  register("find", "Find elements using a CSS selector", selector => {
     if (!selector) {
-      console.info('Пример: bf.find("button.primary")');
+      console.info('Example: bf.find("button.primary")');
       return [];
     }
     try {
       const nodes = [...document.querySelectorAll(String(selector))];
-      console.info(`[BF Console] Найдено элементов: ${nodes.length}`);
+      console.info(`[BF Console] Elements found: ${nodes.length}`);
       table(nodes.slice(0, 100).map((element, index) => ({
         number: index + 1,
         tag: element.tagName.toLowerCase(),
@@ -209,47 +209,47 @@
       })));
       return nodes;
     } catch (error) {
-      console.error("[BF Console] Некорректный CSS-селектор:", error.message);
+      console.error("[BF Console] Invalid CSS selector:", error.message);
       return [];
     }
-  }, { tags: ["selector", "dom", "элементы"] });
+  }, { tags: ["selector", "dom", "elements"] });
 
-  register("storage", "Показать имена ключей доступных хранилищ, не раскрывая значения", () => {
+  register("storage", "List available storage keys without revealing values", () => {
     const result = {
       localStorage: getStorageKeys("localStorage"),
       sessionStorage: getStorageKeys("sessionStorage")
     };
-    console.info("[BF Console] Значения хранилищ намеренно скрыты.", result);
+    console.info("[BF Console] Storage values are intentionally hidden.", result);
     return result;
-  }, { tags: ["localstorage", "sessionstorage", "storage", "хранилище"] });
+  }, { tags: ["localstorage", "sessionstorage", "storage", "storage"] });
 
-  register("cookies", "Показать имена доступных cookies без значений", () => {
+  register("cookies", "List available cookie names without their values", () => {
     const names = document.cookie.split(";").map(item => item.trim().split("=")[0]).filter(Boolean);
-    console.info("[BF Console] Значения cookies не отображаются.", names);
+    console.info("[BF Console] Cookie values are not displayed.", names);
     return names;
-  }, { tags: ["cookies", "privacy", "куки"] });
+  }, { tags: ["cookies", "privacy", "cookies"] });
 
-  register("network", "Показать последние ресурсы из Performance API", () => {
+  register("network", "List recent resources from the Performance API", () => {
     const resources = performance.getEntriesByType("resource").slice(-60).map(entry => ({
       url: sanitizeUrl(entry.name),
       type: entry.initiatorType,
       durationMs: Math.round(entry.duration),
-      transferSize: entry.transferSize || "недоступно"
+      transferSize: entry.transferSize || "unavailable"
     }));
     table(resources);
     return resources;
-  }, { tags: ["network", "performance", "requests", "сеть"] });
+  }, { tags: ["network", "performance", "requests", "network"] });
 
-  register("links", "Показать уникальные внешние ссылки", () => {
+  register("links", "List unique external links", () => {
     const links = [...new Set([...document.links].map(link => link.href).filter(href => {
       try { return new URL(href).origin !== location.origin; }
       catch { return false; }
     }).map(sanitizeUrl))];
     table(links.slice(0, 150).map(url => ({ url })));
     return links;
-  }, { tags: ["links", "ссылки"] });
+  }, { tags: ["links", "links"] });
 
-  register("images", "Показать изображения и их размеры", () => {
+  register("images", "List images and their dimensions", () => {
     const images = [...document.images].map(image => ({
       src: sanitizeUrl(image.currentSrc || image.src),
       alt: safeText(image.alt, 100),
@@ -259,21 +259,21 @@
     }));
     table(images.slice(0, 150));
     return images;
-  }, { tags: ["images", "media", "изображения"] });
+  }, { tags: ["images", "media", "images"] });
 
-  register("copyurl", "Скопировать URL текущей страницы", async () => {
+  register("copyurl", "Copy the current page URL", async () => {
     try {
       await navigator.clipboard.writeText(location.href);
-      console.info("[BF Console] URL скопирован.");
+      console.info("[BF Console] URL copied.");
       return true;
     } catch {
-      console.warn("[BF Console] Браузер не разрешил доступ к буферу обмена.");
+      console.warn("[BF Console] The browser denied clipboard access.");
       return false;
     }
-  }, { tags: ["clipboard", "copy", "копировать"] });
+  }, { tags: ["clipboard", "copy", "copy"] });
 
   // Site-specific commands. These inspect only information already rendered in the page.
-  register("github.repos", "GitHub: найти ссылки на репозитории в текущем DOM", () => {
+  register("github.repos", "GitHub: find repository links in the current DOM", () => {
     const matches = [...document.querySelectorAll('a[href*="github.com/"]')]
       .map(anchor => {
         try {
@@ -286,9 +286,9 @@
     const unique = [...new Map(matches.map(item => [item.url, item])).values()];
     table(unique.slice(0, 100));
     return unique;
-  }, { sites: ["github"], tags: ["github", "repositories", "репозитории"] });
+  }, { sites: ["github"], tags: ["github", "repositories", "repositories"] });
 
-  register("youtube.videos", "YouTube: показать видеокарточки, загруженные на странице", () => {
+  register("youtube.videos", "YouTube: list video cards rendered on the page", () => {
     const videos = [...document.querySelectorAll("ytd-video-renderer, ytd-rich-item-renderer, ytd-compact-video-renderer")]
       .map(element => ({
         title: safeText(element.querySelector("#video-title")?.textContent),
@@ -296,18 +296,18 @@
       })).filter(video => video.url);
     table(videos);
     return videos;
-  }, { sites: ["youtube"], tags: ["youtube", "videos", "видео"] });
+  }, { sites: ["youtube"], tags: ["youtube", "videos", "videos"] });
 
-  register("google.results", "Google: показать ссылки из видимых результатов поиска", () => {
+  register("google.results", "Google: list links from visible search results", () => {
     const results = [...document.querySelectorAll("a")]
       .filter(anchor => anchor.querySelector("h3"))
       .map(anchor => ({ title: safeText(anchor.querySelector("h3").innerText), url: anchor.href }))
       .filter(result => result.title && result.url);
     table(results);
     return results;
-  }, { sites: ["google"], tags: ["google", "search", "results", "результаты"] });
+  }, { sites: ["google"], tags: ["google", "search", "results", "results"] });
 
-  register("discord.info", "Discord: определить загружен ли веб-интерфейс", () => {
+  register("discord.info", "Discord: detect whether the web interface is loaded", () => {
     const result = {
       title: document.title,
       appDetected: Boolean(document.querySelector("#app-mount")),
@@ -317,7 +317,7 @@
     return result;
   }, { sites: ["discord"], tags: ["discord", "info"] });
 
-  register("reddit.posts", "Reddit: показать заголовки видимых публикаций", () => {
+  register("reddit.posts", "Reddit: list titles of visible posts", () => {
     const posts = [...document.querySelectorAll("shreddit-post, article")]
       .map(element => ({
         title: safeText(element.getAttribute("post-title") || element.querySelector("h3")?.innerText),
@@ -325,9 +325,9 @@
       })).filter(post => post.title || post.url);
     table(posts);
     return posts;
-  }, { sites: ["reddit"], tags: ["reddit", "posts", "публикации"] });
+  }, { sites: ["reddit"], tags: ["reddit", "posts", "posts"] });
 
-  register("stackoverflow.questions", "Stack Overflow: показать заголовки видимых вопросов", () => {
+  register("stackoverflow.questions", "Stack Overflow: list titles of visible questions", () => {
     const questions = [...document.querySelectorAll(".s-post-summary")]
       .map(element => ({
         title: safeText(element.querySelector(".s-link")?.innerText),
@@ -335,7 +335,7 @@
       })).filter(question => question.title && question.url);
     table(questions);
     return questions;
-  }, { sites: ["stackoverflow"], tags: ["stackoverflow", "questions", "вопросы"] });
+  }, { sites: ["stackoverflow"], tags: ["stackoverflow", "questions", "questions"] });
 
   const api = {
     version: VERSION,
@@ -345,7 +345,7 @@
     run(name, ...args) {
       const command = registry.get(String(name));
       if (!command || !isAvailable(command)) {
-        console.warn(`[BF Console] Команда "${name}" не найдена или недоступна на этом сайте. Используй bf.search("${name}").`);
+        console.warn(`[BF Console] Command "${name}" not found or unavailable on this website. Try bf.search("${name}").`);
         return undefined;
       }
       return command.handler(...args);
@@ -376,5 +376,5 @@
 
   console.info(`%cBF Console v${VERSION} loaded`, "color:#7c9cff;font-weight:bold;font-size:14px");
   console.info(`Detected site: ${detectedSite} (${hostname})`);
-  console.info('Введите bf.help() для списка команд или bf.search("слово") для поиска.');
+  console.info('Run bf.help() to list commands or bf.search("term") to search.');
 })();
