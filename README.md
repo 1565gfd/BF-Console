@@ -2,6 +2,8 @@
 
 **Universal Web Toolkit for DevTools** — a small JavaScript command library you can load manually in the browser's developer console.
 
+**BF** is the short form of **BitForge's**; the browser API remains `bf.*`.
+
 BitForge's Console provides:
 - universal read-only page inspection commands;
 - site-specific command packs for supported websites;
