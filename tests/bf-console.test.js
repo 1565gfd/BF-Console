@@ -1,0 +1,296 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const source = fs.readFileSync(path.join(__dirname, "../src/bf-console.js"), "utf8");
+
+function boot({ hostname = "example.com", href, localStorage, sessionStorage, preexisting } = {}) {
+  const logs = [];
+  const fakeConsole = {
+    info: (...args) => logs.push(args),
+    warn: (...args) => logs.push(args),
+    error: (...args) => logs.push(args),
+    table: (...args) => logs.push(args)
+  };
+  const pageUrl = href || `https://${hostname}/page?view=1`;
+  const parsed = new URL(pageUrl);
+  const context = {
+    console: fakeConsole,
+    URL,
+    URLSearchParams,
+    location: {
+      href: parsed.href,
+      hostname,
+      origin: parsed.origin,
+      pathname: parsed.pathname,
+      search: parsed.search,
+      hash: parsed.hash
+    },
+    document: {
+      title: "Test page",
+      readyState: "complete",
+      documentElement: { lang: "en", scrollWidth: 1000, scrollHeight: 2000 },
+      scripts: [],
+      styleSheets: [],
+      images: [],
+      links: [],
+      forms: [],
+      querySelectorAll: () => []
+    },
+    performance: {
+      getEntriesByType: () => [{
+        name: "https://cdn.example/file?access_token=NETWORK_SECRET&v=1",
+        initiatorType: "img",
+        duration: 12,
+        transferSize: 100
+      }]
+    },
+    navigator: { clipboard: { writeText: async () => {} } },
+    innerWidth: 1200,
+    innerHeight: 800
+  };
+  context.window = context;
+  if (localStorage !== undefined) Object.defineProperty(context, "localStorage", { configurable: true, get: () => localStorage });
+  else context.localStorage = { length: 1, key: () => "local-key" };
+  if (sessionStorage !== undefined) Object.defineProperty(context, "sessionStorage", { configurable: true, get: () => sessionStorage });
+  else context.sessionStorage = { length: 1, key: () => "session-key" };
+  if (preexisting) Object.assign(context, preexisting);
+  vm.runInNewContext(source, context, { timeout: 1000 });
+  return { context, logs };
+}
+
+test("sensitive query parameters are redacted in network results", () => {
+  const { context } = boot();
+  const rows = context.bf.network();
+  assert.match(rows[0].url, /access_token=%5BREDACTED%5D/);
+  assert.doesNotMatch(rows[0].url, /NETWORK_SECRET/);
+});
+
+test("sensitive parameters are redacted in link and image results", () => {
+  const { context } = boot();
+  context.document.links = [{ href: "https://outside.example/doc?id=42&session_id=LINK_SECRET" }];
+  context.document.images = [{
+    currentSrc: "https://img.example/a.png?api_key=IMAGE_SECRET",
+    src: "https://img.example/a.png?api_key=IMAGE_SECRET",
+    alt: "preview",
+    naturalWidth: 10,
+    naturalHeight: 20,
+    complete: true
+  }];
+  const links = context.bf.links();
+  const images = context.bf.images();
+  assert.doesNotMatch(links.join(" "), /LINK_SECRET/);
+  assert.doesNotMatch(JSON.stringify(images), /IMAGE_SECRET/);
+  assert.match(links[0], /id=42/);
+});
+
+test("current page URL and hash credentials are redacted", () => {
+  const { context } = boot({
+    href: "https://example.com/callback?access_token=PAGE_SECRET#access_token=HASH_SECRET"
+  });
+  const result = context.bf.url();
+  const serialized = JSON.stringify(result);
+  assert.doesNotMatch(serialized, /PAGE_SECRET|HASH_SECRET/);
+  assert.match(serialized, /REDACTED/);
+});
+
+test("storage getter failures are isolated per storage", () => {
+  const { context } = boot({
+    localStorage: undefined,
+    sessionStorage: { length: 1, key: () => "available-key" }
+  });
+  Object.defineProperty(context, "localStorage", {
+    configurable: true,
+    get() { throw new Error("Access denied"); }
+  });
+  const result = context.bf.storage();
+  assert.equal(result.localStorage.available, false);
+  assert.equal(result.sessionStorage.available, true);
+  assert.deepEqual(Array.from(result.sessionStorage.keys), ["available-key"]);
+});
+
+test("existing bf global is not overwritten", () => {
+  const sentinel = { ownedByPage: true };
+  const { context } = boot({ preexisting: { bf: sentinel } });
+  assert.equal(context.bf, sentinel);
+  assert.equal(context.__BF_CONSOLE__, undefined);
+});
+
+test("existing private global is not overwritten", () => {
+  const sentinel = { ownedByPage: true };
+  const { context } = boot({ preexisting: { __BF_CONSOLE__: sentinel } });
+  assert.equal(context.__BF_CONSOLE__, sentinel);
+  assert.equal(context.bf, undefined);
+});
+
+test("site-specific commands are listed only on their supported site", () => {
+  const github = boot({ hostname: "github.com" }).context;
+  const generic = boot({ hostname: "example.com" }).context;
+  assert.ok(github.bf.list().some(command => command.name === "github.repos"));
+  assert.ok(!generic.bf.list().some(command => command.name === "github.repos"));
+});
+
+test("invalid CSS selectors are handled without throwing", () => {
+  const { context } = boot();
+  assert.doesNotThrow(() => context.bf.find("["));
+});
+
+test("unknown commands are handled without throwing", () => {
+  const { context } = boot();
+  assert.doesNotThrow(() => context.bf.run("not.a.command"));
+});
+
+
+test("inline image data is abbreviated in console results", () => {
+  const { context } = boot();
+  context.document.images = [{
+    currentSrc: "data:image/jpeg;base64,VERY_LONG_IMAGE_PAYLOAD",
+    src: "data:image/jpeg;base64,VERY_LONG_IMAGE_PAYLOAD",
+    alt: "inline",
+    naturalWidth: 20,
+    naturalHeight: 20,
+    complete: true
+  }];
+  const result = context.bf.images();
+  assert.equal(result[0].src, "data:image/jpeg;base64,[omitted]");
+  assert.doesNotMatch(JSON.stringify(result), /VERY_LONG_IMAGE_PAYLOAD/);
+});
+
+test("runtime source contains English-only text", () => {
+  assert.doesNotMatch(source, /[\u0400-\u04FF]/u);
+});
+
+
+test("runtime exposes the expected version and public API", () => {
+  const { context } = boot();
+  assert.equal(context.bf.version, "1.0.3");
+  for (const method of ["help", "search", "about", "run", "list"]) {
+    assert.equal(typeof context.bf[method], "function");
+  }
+});
+
+test("site detection does not accept lookalike domains", () => {
+  const trusted = boot({ hostname: "docs.github.com" }).context;
+  const lookalike = boot({ hostname: "github.com.example.org" }).context;
+  assert.ok(trusted.bf.list().some(command => command.name === "github.repos"));
+  assert.ok(!lookalike.bf.list().some(command => command.name === "github.repos"));
+});
+
+test("cookie results contain names but never cookie values", () => {
+  const { context } = boot();
+  context.document.cookie = "session_id=COOKIE_SECRET; theme=dark";
+  const result = context.bf.cookies();
+  assert.deepEqual(Array.from(result), ["session_id", "theme"]);
+  assert.doesNotMatch(JSON.stringify(result), /COOKIE_SECRET|dark/);
+});
+
+test("network results are limited to the latest 60 resources", () => {
+  const { context } = boot();
+  context.performance.getEntriesByType = () => Array.from({ length: 75 }, (_, index) => ({
+    name: `https://cdn.example/${index}.js`,
+    initiatorType: "script",
+    duration: index,
+    transferSize: 10
+  }));
+  const result = context.bf.network();
+  assert.equal(result.length, 60);
+  assert.match(result[0].url, /15\.js$/);
+  assert.match(result[59].url, /74\.js$/);
+});
+
+test("external links are unique and internal links are excluded", () => {
+  const { context } = boot();
+  context.document.links = [
+    { href: "https://outside.example/a" },
+    { href: "https://outside.example/a" },
+    { href: "https://example.com/internal" }
+  ];
+  const result = context.bf.links();
+  assert.deepEqual(Array.from(result), ["https://outside.example/a"]);
+});
+
+test("copyurl redacts credentials before writing to the clipboard", async () => {
+  let copied = "";
+  const { context } = boot({
+    href: "https://example.com/callback?access_token=COPY_SECRET&view=1"
+  });
+  context.navigator.clipboard.writeText = async value => { copied = value; };
+  assert.equal(await context.bf.copyurl(), true);
+  assert.doesNotMatch(copied, /COPY_SECRET/);
+  assert.match(copied, /access_token=%5BREDACTED%5D/);
+});
+
+test("SPA hash-route query credentials are redacted", () => {
+  const { context } = boot({
+    href: "https://example.com/#/callback?access_token=SPA_SECRET&state=STATE_SECRET"
+  });
+  const result = context.bf.url();
+  assert.doesNotMatch(JSON.stringify(result), /SPA_SECRET|STATE_SECRET/);
+  assert.match(JSON.stringify(result), /REDACTED/);
+});
+
+test("unrelated parameter names containing sensitive substrings are preserved", () => {
+  const { context } = boot({
+    href: "https://example.com/search?zipcode=12345&author=avi&accessToken=CAMEL_SECRET&view=map"
+  });
+  const result = context.bf.url();
+  assert.match(result.search, /zipcode=12345/);
+  assert.match(result.search, /author=avi/);
+  assert.doesNotMatch(result.search, /CAMEL_SECRET/);
+  assert.match(result.search, /accessToken=%5BREDACTED%5D/);
+  assert.doesNotMatch(result.search, /REDACTED.*zipcode/);
+});
+
+test("GitHub repository command redacts credentials in repository links", () => {
+  const { context } = boot({ hostname: "github.com" });
+  context.document.querySelectorAll = selector => selector === 'a[href*="github.com/"]'
+    ? [{ href: "https://github.com/acme/project?access_token=GITHUB_SECRET", innerText: "acme/project" }]
+    : [];
+  const result = context.bf.github.repos();
+  assert.doesNotMatch(JSON.stringify(result), /GITHUB_SECRET/);
+  assert.match(result[0].url, /access_token=%5BREDACTED%5D/);
+});
+
+test("YouTube videos without a rendered URL do not fall back to the current page", () => {
+  const { context } = boot({ hostname: "youtube.com" });
+  const card = {
+    querySelector(selector) {
+      if (selector === "#video-title") return { textContent: "Video without link", href: undefined };
+      return null;
+    }
+  };
+  context.document.querySelectorAll = () => [card];
+  assert.deepEqual(Array.from(context.bf.youtube.videos()), []);
+});
+
+test("Reddit posts without a permalink keep an empty URL", () => {
+  const { context } = boot({ hostname: "reddit.com" });
+  const post = {
+    getAttribute(name) {
+      if (name === "post-title") return "Post without permalink";
+      return null;
+    },
+    querySelector() { return null; }
+  };
+  context.document.querySelectorAll = () => [post];
+  const result = context.bf.reddit.posts();
+  assert.equal(result.length, 1);
+  assert.equal(result[0].title, "Post without permalink");
+  assert.equal(result[0].url, "");
+});
+
+test("Stack Overflow questions without a link are not assigned the current page URL", () => {
+  const { context } = boot({ hostname: "stackoverflow.com" });
+  const summary = {
+    querySelector(selector) {
+      if (selector === ".s-link") return { innerText: "Question without link", href: undefined };
+      return null;
+    }
+  };
+  context.document.querySelectorAll = () => [summary];
+  assert.deepEqual(Array.from(context.bf.stackoverflow.questions()), []);
+});
