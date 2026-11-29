@@ -2,7 +2,7 @@
 
 ## Our Commitment
 
-We want the WebForge Console community to be welcoming, respectful, and constructive for everyone, regardless of experience level, identity, background, or point of view.
+We want the BF Console community to be welcoming, respectful, and constructive for everyone, regardless of experience level, identity, background, or point of view.
 
 ## Expected Behavior
 
@@ -29,8 +29,8 @@ Maintainers may edit or remove inappropriate content, close discussions, or rest
 
 ## Scope
 
-This policy applies in WebForge Console project spaces, including issues, pull requests, code reviews, and project discussions, as well as when someone is publicly representing the project.
+This policy applies in BF Console project spaces, including issues, pull requests, code reviews, and project discussions, as well as when someone is publicly representing the project.
 
 ## Attribution
 
-This is a project-specific community policy for WebForge Console.
+This is a project-specific community policy for BF Console.
