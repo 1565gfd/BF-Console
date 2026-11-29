@@ -1,6 +1,6 @@
 /*!
  * BF Console — Universal Web Toolkit
- * Version: 1.0.3
+ * Version: 1.0.4
  * License: MIT
  *
  * Load by pasting this file into the DevTools Console.
@@ -9,7 +9,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.0.3";
+  const VERSION = "1.0.4";
   const GLOBAL_KEY = "__BF_CONSOLE__";
 
   // Never overwrite globals that may belong to the website.
@@ -112,7 +112,13 @@
   }
 
   function sanitizeOptionalUrl(rawUrl) {
-    return rawUrl ? sanitizeUrl(rawUrl) : "";
+    return typeof rawUrl === "string" && rawUrl.trim() ? sanitizeUrl(rawUrl.trim()) : "";
+  }
+
+  // Read the literal href attribute. The .href property of an empty anchor resolves
+  // to the current page URL, which must never be mistaken for a real item permalink.
+  function optionalAnchorUrl(anchor) {
+    return anchor instanceof Element ? sanitizeOptionalUrl(anchor.getAttribute("href")) : "";
   }
 
   function getStorageKeys(storageName) {
@@ -318,10 +324,14 @@
 
   register("youtube.videos", "YouTube: list video cards rendered on the page", () => {
     const videos = [...document.querySelectorAll("ytd-video-renderer, ytd-rich-item-renderer, ytd-compact-video-renderer")]
-      .map(element => ({
-        title: safeText(element.querySelector("#video-title")?.textContent),
-        url: sanitizeOptionalUrl(element.querySelector("a#thumbnail")?.href || element.querySelector("#video-title")?.href)
-      })).filter(video => video.url);
+      .map(element => {
+        const thumbnail = element.querySelector("a#thumbnail");
+        const titleLink = element.querySelector("#video-title");
+        return {
+          title: safeText(titleLink?.textContent),
+          url: optionalAnchorUrl(thumbnail) || optionalAnchorUrl(titleLink)
+        };
+      }).filter(video => video.url);
     table(videos);
     return videos;
   }, { sites: ["youtube"], tags: ["youtube", "videos"] });
@@ -347,20 +357,27 @@
 
   register("reddit.posts", "Reddit: list titles of visible posts", () => {
     const posts = [...document.querySelectorAll("shreddit-post, article")]
-      .map(element => ({
-        title: safeText(element.getAttribute("post-title") || element.querySelector("h3")?.innerText),
-        url: sanitizeOptionalUrl(element.getAttribute("permalink") || element.querySelector('a[href*="/comments/"]')?.href)
-      })).filter(post => post.title || post.url);
+      .map(element => {
+        const permalink = element.getAttribute("permalink");
+        const postLink = element.querySelector('a[href*="/comments/"]');
+        return {
+          title: safeText(element.getAttribute("post-title") || element.querySelector("h3")?.innerText),
+          url: sanitizeOptionalUrl(permalink) || optionalAnchorUrl(postLink)
+        };
+      }).filter(post => post.title || post.url);
     table(posts);
     return posts;
   }, { sites: ["reddit"], tags: ["reddit", "posts"] });
 
   register("stackoverflow.questions", "Stack Overflow: list titles of visible questions", () => {
     const questions = [...document.querySelectorAll(".s-post-summary")]
-      .map(element => ({
-        title: safeText(element.querySelector(".s-link")?.innerText),
-        url: sanitizeOptionalUrl(element.querySelector(".s-link")?.href)
-      })).filter(question => question.title && question.url);
+      .map(element => {
+        const link = element.querySelector(".s-link");
+        return {
+          title: safeText(link?.innerText),
+          url: optionalAnchorUrl(link)
+        };
+      }).filter(question => question.title && question.url);
     table(questions);
     return questions;
   }, { sites: ["stackoverflow"], tags: ["stackoverflow", "questions"] });
@@ -406,3 +423,4 @@
   console.info(`Detected site: ${detectedSite} (${hostname})`);
   console.info('Run bf.help() to list commands or bf.search("term") to search.');
 })();
+
