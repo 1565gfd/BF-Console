@@ -2,7 +2,7 @@
 
 Automated regression tests are in `tests/bf-console.test.js`. Run them with `npm test` using Node.js 20 or later. GitHub Actions runs the automated suite on pushes and pull requests.
 
-Run WebForge Console on a generic website and on each supported website.
+Run BF Console on a generic website and on each supported website.
 
 - [ ] The script loads without a syntax error.
 - [ ] `bf.version` returns the expected version string.
