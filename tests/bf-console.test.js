@@ -143,3 +143,8 @@ test("unknown commands are handled without throwing", () => {
   const { context } = boot();
   assert.doesNotThrow(() => context.bf.run("not.a.command"));
 });
+
+
+test("runtime source contains English-only text", () => {
+  assert.doesNotMatch(source, /[\\u0400-\\u04FF]/u);
+});
