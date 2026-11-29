@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a reproducible problem in BF Console.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please search existing issues before submitting. Do not include passwords, tokens, cookies, or other private data."
+  - type: textarea
+    id: summary
+    attributes:
+      label: Bug summary
+      description: A clear description of the problem.
+      placeholder: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the exact steps or commands needed to reproduce the issue.
+      placeholder: |
+        1. Open a page...
+        2. Open DevTools...
+        3. Run...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: BF Console version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: "Firefox 132 / Chrome 131 / ..."
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add relevant screenshots or sanitized console output. Remove secrets and personal data.
+    validations:
+      required: false
