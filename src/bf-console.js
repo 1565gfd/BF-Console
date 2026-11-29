@@ -66,7 +66,8 @@
   function redactParams(params) {
     let changed = false;
     for (const key of [...params.keys()]) {
-      if (SENSITIVE_PARAM.test(key)) {
+      const normalizedKey = key.replace(/([a-z0-9])([A-Z])/g, "$1-$2");
+      if (SENSITIVE_PARAM.test(normalizedKey)) {
         params.set(key, "[REDACTED]");
         changed = true;
       }
