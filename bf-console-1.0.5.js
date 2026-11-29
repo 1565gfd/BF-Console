@@ -136,7 +136,9 @@
   // Read the literal href attribute. The .href property of an empty anchor resolves
   // to the current page URL, which must never be mistaken for a real item permalink.
   function optionalAnchorUrl(anchor) {
-    return anchor instanceof Element ? sanitizeOptionalUrl(anchor.getAttribute("href")) : "";
+    return anchor && typeof anchor.getAttribute === "function"
+      ? sanitizeOptionalUrl(anchor.getAttribute("href"))
+      : "";
   }
 
   function getStorageKeys(storageName) {
