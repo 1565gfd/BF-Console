@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to BF Console are documented in this file.
+
+This project follows [Semantic Versioning](https://semver.org/).
+
+## [1.0.2] - 2026-11-29
+
+### Changed
+- Standardized built-in console messages, command descriptions, and command tags to English.
+- Updated the source version constant and package metadata to `1.0.2`.
+- Repaired the manual smoke-test checklist formatting.
+- Added a regression test that prevents Cyrillic text from being introduced into the runtime source.
+
+### Verified
+- Preserved the existing read-only command behavior and best-effort URL redaction.
+- Kept the existing Node.js test runner and GitHub Actions test workflow unchanged.
+
+## [1.0.1]
+
+- Added best-effort redaction for common sensitive URL parameters.
+- Isolated LocalStorage and SessionStorage access failures.
+- Prevented installation from overwriting existing global names.
+- Added automated regression tests and GitHub Actions test execution.
