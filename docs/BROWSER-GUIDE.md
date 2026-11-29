@@ -7,12 +7,12 @@ BF Console is a JavaScript file that you manually run in a desktop browser's Dev
 ## 1. Prepare BF Console
 
 1. Open the official [BF Console repository](https://github.com/1565gfd/BF-Console).
-2. Open `src/bf-console.js`.
+2. Open [src/bf-console.js](../src/bf-console.js).
 3. Select and copy the complete file contents.
 4. Open the website where you want to use BF Console.
 5. Open that browser's Developer Tools and select its **Console** panel.
 6. Paste the script into the console and press **Enter**.
-7. Wait for the `BF Console v... loaded` message.
+7. Wait for the `BF Console v...` loaded message.
 8. Run:
 
 ```js
@@ -99,6 +99,41 @@ Vivaldi is Chromium-based; console behavior and paste-protection prompts may res
 
 Official help: [Vivaldi Help](https://help.vivaldi.com/).
 
+### Yandex Browser
+
+1. Open the target website in Yandex Browser.
+2. Open Developer Tools with **Ctrl + Shift + J** or **Ctrl + Shift + I** (Windows/Linux), if supported by your version.
+3. You can also open Developer Tools from the browser menu.
+4. Select **Console**.
+5. Paste the reviewed source, press **Enter**, and run `bf.help()`.
+
+Yandex Browser is Chromium-based. Exact menu names and shortcuts may vary by version and operating system.
+
+Official help: [Yandex Browser Help](https://yandex.com/support/browser/).
+
+### Chromium and other Chromium-based browsers
+
+This procedure also applies to desktop browsers based on Chromium, including Chromium itself and many regional or privacy-focused Chromium browsers.
+
+1. Open the target website.
+2. Open Developer Tools with **F12** or **Ctrl + Shift + J** (Windows/Linux). On macOS, try **Option + Command + J**.
+3. Select **Console**.
+4. Paste the reviewed source, press **Enter**, and run `bf.help()`.
+
+Browsers such as Arc and other Chromium derivatives may use different menus or shortcuts. If the shortcut does not work, open Developer Tools from the browser menu and select **Console**.
+
+### Firefox-based browsers
+
+Firefox derivatives such as Tor Browser, LibreWolf, Waterfox, Floorp, and Zen Browser generally use Firefox Developer Tools.
+
+1. Open the target website.
+2. Try **Ctrl + Shift + K** (Windows/Linux) or **Option + Command + K** (macOS).
+3. If the shortcut differs, open **Web Developer Tools** from the browser menu.
+4. Select **Console** or **Web Console**.
+5. Paste the reviewed source, press **Enter**, and run `bf.help()`.
+
+Some hardened configurations may disable Developer Tools or restrict page scripting. Do not bypass policies or security settings managed by an organization.
+
 ### Safari (macOS)
 
 Safari's Web Inspector must be enabled before it can be used.
@@ -122,22 +157,22 @@ The browser steps above are the same regardless of operating system; the main di
 ### Windows 10 and Windows 11
 
 - Common shortcut: **F12** to open DevTools.
-- Chrome/Edge/Brave: **Ctrl + Shift + J** opens the Console directly.
-- Firefox: **Ctrl + Shift + K** opens the Web Console.
+- Chrome/Edge/Brave and many Chromium browsers: **Ctrl + Shift + J** opens the Console directly.
+- Firefox and many Firefox-based browsers: **Ctrl + Shift + K** opens the Web Console.
 - On some laptops, you may need **Fn + F12** because the function keys control hardware features.
 - If DevTools are disabled by an organization or administrator, do not attempt to bypass that policy.
 
 ### macOS
 
-- Chrome/Edge/Brave: **Option + Command + J** opens the Console.
-- Firefox: **Option + Command + K** opens the Web Console.
+- Chrome/Edge/Brave and many Chromium browsers: **Option + Command + J** opens the Console.
+- Firefox and many Firefox-based browsers: **Option + Command + K** opens the Web Console.
 - Safari: enable the Develop features first; then use **Option + Command + I** for Web Inspector.
 - On some keyboards, the Option key may be labeled **Alt**.
 
 ### Linux
 
-- Chrome/Chromium/Brave/Edge: **F12** or **Ctrl + Shift + J**.
-- Firefox: **Ctrl + Shift + K**.
+- Chrome/Chromium/Brave/Edge and many Chromium browsers: **F12** or **Ctrl + Shift + J**.
+- Firefox and many Firefox-based browsers: **Ctrl + Shift + K**.
 - Opera/Vivaldi: **F12** or **Ctrl + Shift + I**.
 - Desktop environments or window managers may intercept function keys. If a shortcut does not work, open Developer Tools from the browser menu.
 
@@ -174,7 +209,7 @@ Do not install unofficial extensions or remote scripts as a workaround.
 
 ## 6. Compatibility and limitations
 
-- Use a current desktop version of Chrome, Firefox, Edge, Brave, Opera, Opera GX, Vivaldi, or Safari.
+- Use a current desktop version of Chrome, Firefox, Edge, Brave, Opera, Opera GX, Vivaldi, Yandex Browser, or Safari. Other Chromium- and Firefox-based desktop browsers may also work if they provide a compatible DevTools console.
 - Browser menus, shortcuts, and paste-protection behavior can change between versions.
 - BF Console inspects the current page's rendered DOM and browser APIs; it does not bypass browser security boundaries.
 - Cross-origin frames, browser-internal pages, extension pages, and restricted pages may not be accessible.
