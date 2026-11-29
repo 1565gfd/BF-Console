@@ -254,3 +254,43 @@ test("GitHub repository command redacts credentials in repository links", () => 
   assert.doesNotMatch(JSON.stringify(result), /GITHUB_SECRET/);
   assert.match(result[0].url, /access_token=%5BREDACTED%5D/);
 });
+
+test("YouTube videos without a rendered URL do not fall back to the current page", () => {
+  const { context } = boot({ hostname: "youtube.com" });
+  const card = {
+    querySelector(selector) {
+      if (selector === "#video-title") return { textContent: "Video without link", href: undefined };
+      return null;
+    }
+  };
+  context.document.querySelectorAll = () => [card];
+  assert.deepEqual(Array.from(context.bf.youtube.videos()), []);
+});
+
+test("Reddit posts without a permalink keep an empty URL", () => {
+  const { context } = boot({ hostname: "reddit.com" });
+  const post = {
+    getAttribute(name) {
+      if (name === "post-title") return "Post without permalink";
+      return null;
+    },
+    querySelector() { return null; }
+  };
+  context.document.querySelectorAll = () => [post];
+  const result = context.bf.reddit.posts();
+  assert.equal(result.length, 1);
+  assert.equal(result[0].title, "Post without permalink");
+  assert.equal(result[0].url, "");
+});
+
+test("Stack Overflow questions without a link are not assigned the current page URL", () => {
+  const { context } = boot({ hostname: "stackoverflow.com" });
+  const summary = {
+    querySelector(selector) {
+      if (selector === ".s-link") return { innerText: "Question without link", href: undefined };
+      return null;
+    }
+  };
+  context.document.querySelectorAll = () => [summary];
+  assert.deepEqual(Array.from(context.bf.stackoverflow.questions()), []);
+});
