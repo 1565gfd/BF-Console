@@ -29,6 +29,10 @@ bf.search("storage")
 bf.search("images")
 ```
 
+## Browser and OS setup
+
+See the [Browser and Operating System Guide](docs/BROWSER-GUIDE.md) for step-by-step instructions for Chrome, Firefox, Edge, Brave, Opera, Opera GX, Vivaldi, and Safari, plus Windows, macOS, Linux, ChromeOS, mobile limitations, and troubleshooting.
+
 ## Universal commands
 
 | Command | Description |
