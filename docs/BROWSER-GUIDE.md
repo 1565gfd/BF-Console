@@ -1,18 +1,18 @@
 # Browser and Operating System Guide
 
-BF Console is a JavaScript file that you manually run in a desktop browser's Developer Tools console. It is not a browser extension and does not install permanently. You may need to load it again after a page reload or when you navigate to another website.
+BitForge's Console is a JavaScript file that you manually run in a desktop browser's Developer Tools console. It is not a browser extension and does not install permanently. You may need to load it again after a page reload or when you navigate to another website.
 
-> **Safety first:** JavaScript entered in DevTools runs with the privileges of the current page. Only run the official BF Console source after reviewing it. Never paste code you do not understand, and never share console output that may contain private page data.
+> **Safety first:** JavaScript entered in DevTools runs with the privileges of the current page. Only run the official BitForge's Console source after reviewing it. Never paste code you do not understand, and never share console output that may contain private page data.
 
-## 1. Prepare BF Console
+## 1. Prepare BitForge's Console
 
-1. Open the official [BF Console repository](https://github.com/1565gfd/BF-Console).
+1. Open the official [BitForge's Console repository](https://github.com/1565gfd/BF-Console).
 2. Open [src/bf-console.js](../src/bf-console.js).
 3. Select and copy the complete file contents.
-4. Open the website where you want to use BF Console.
+4. Open the website where you want to use BitForge's Console.
 5. Open that browser's Developer Tools and select its **Console** panel.
 6. Paste the script into the console and press **Enter**.
-7. Wait for the `BF Console v...` loaded message.
+7. Wait for the `BitForge's Console v...` loaded message.
 8. Run:
 
 ```js
@@ -25,7 +25,7 @@ To search for a command:
 bf.search("storage")
 ```
 
-If the console reports that `window.bf` or `window.__BF_CONSOLE__` is already occupied, BF Console will not overwrite it. Reload the page and try again before loading other scripts.
+If the console reports that `window.bf` or `window.__BF_CONSOLE__` is already occupied, BitForge's Console will not overwrite it. Reload the page and try again before loading other scripts.
 
 ## 2. Browser instructions
 
@@ -184,9 +184,9 @@ The browser steps above are the same regardless of operating system; the main di
 
 ## 4. Mobile devices and other platforms
 
-BF Console is designed for a desktop-class browser with a full Developer Tools JavaScript console.
+BitForge's Console is designed for a desktop-class browser with a full Developer Tools JavaScript console.
 
-- **Android and iOS browsers:** ordinary mobile browser apps generally do not provide the same full DevTools console. BF Console is not officially supported in their standard browsing interface.
+- **Android and iOS browsers:** ordinary mobile browser apps generally do not provide the same full DevTools console. BitForge's Console is not officially supported in their standard browsing interface.
 - **iPadOS:** desktop-class browsing features vary by browser and system version; a full JavaScript console may not be available.
 - **Embedded browsers and in-app web views:** support depends on whether the host application exposes Developer Tools.
 - **Other operating systems:** if your browser provides a JavaScript DevTools console that can execute pasted source in the current page context, the same Quick Start procedure may work. This is not a guarantee of compatibility.
@@ -201,17 +201,17 @@ Do not install unofficial extensions or remote scripts as a workaround.
 | No Console panel is visible | Select the **Console** tab in DevTools. |
 | The browser blocks pasting | Read the browser's self-XSS warning and follow its instructions only after reviewing the official source. |
 | `bf is not defined` | Check that the full script was pasted and executed without syntax errors. |
-| BF Console says a global is already occupied | Reload the page, then load BF Console before other scripts that might define the same global. |
+| BitForge's Console says a global is already occupied | Reload the page, then load BitForge's Console before other scripts that might define the same global. |
 | Commands are missing | Run `bf.help()`; site-specific commands appear only on their supported websites. |
 | A command returns no results | The website may not have rendered matching content, or its page structure may have changed. |
 | Clipboard command fails | Browser clipboard permissions and secure-context restrictions may prevent `bf.copyurl()` from working. |
-| BF Console disappears after navigation | This is expected. Reload the source on the new page. |
+| BitForge's Console disappears after navigation | This is expected. Reload the source on the new page. |
 
 ## 6. Compatibility and limitations
 
 - Use a current desktop version of Chrome, Firefox, Edge, Brave, Opera, Opera GX, Vivaldi, Yandex Browser, or Safari. Other Chromium- and Firefox-based desktop browsers may also work if they provide a compatible DevTools console.
 - Browser menus, shortcuts, and paste-protection behavior can change between versions.
-- BF Console inspects the current page's rendered DOM and browser APIs; it does not bypass browser security boundaries.
+- BitForge's Console inspects the current page's rendered DOM and browser APIs; it does not bypass browser security boundaries.
 - Cross-origin frames, browser-internal pages, extension pages, and restricted pages may not be accessible.
 - Site-specific commands depend on the website's current DOM and may stop working after redesigns.
-- BF Console is not a browser extension and does not automatically run on every page.
+- BitForge's Console is not a browser extension and does not automatically run on every page.
