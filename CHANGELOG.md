@@ -2,6 +2,17 @@
 
 All notable changes to BF Console are documented in this file.
 
+## [1.0.3] - 2026-11-29
+
+### Fixed
+- Redacted credentials in SPA hash-route query strings.
+- Prevented false-positive redaction of unrelated parameter names and added camelCase credential-key support.
+- Sanitized URLs copied by `bf.copyurl()` and returned by site-specific commands.
+- Shortened inline Base64 image sources in `bf.images()` output to avoid flooding the console.
+
+### Changed
+- Updated the source and package version to `1.0.3`.
+
 This project follows [Semantic Versioning](https://semver.org/).
 
 ## [1.0.2] - 2026-11-29
