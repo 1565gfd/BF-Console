@@ -1,0 +1,182 @@
+# Browser and Operating System Guide
+
+BF Console is a JavaScript file that you manually run in a desktop browser's Developer Tools console. It is not a browser extension and does not install permanently. You may need to load it again after a page reload or when you navigate to another website.
+
+> **Safety first:** JavaScript entered in DevTools runs with the privileges of the current page. Only run the official BF Console source after reviewing it. Never paste code you do not understand, and never share console output that may contain private page data.
+
+## 1. Prepare BF Console
+
+1. Open the official [BF Console repository](https://github.com/1565gfd/BF-Console).
+2. Open `src/bf-console.js`.
+3. Select and copy the complete file contents.
+4. Open the website where you want to use BF Console.
+5. Open that browser's Developer Tools and select its **Console** panel.
+6. Paste the script into the console and press **Enter**.
+7. Wait for the `BF Console v... loaded` message.
+8. Run:
+
+```js
+bf.help()
+```
+
+To search for a command:
+
+```js
+bf.search("storage")
+```
+
+If the console reports that `window.bf` or `window.__BF_CONSOLE__` is already occupied, BF Console will not overwrite it. Reload the page and try again before loading other scripts.
+
+## 2. Browser instructions
+
+### Google Chrome
+
+1. Open the target website.
+2. Open DevTools with **F12** or **Ctrl + Shift + J** (Windows/Linux).
+3. On macOS, use **Option + Command + J**.
+4. Select **Console** if it is not already selected.
+5. Paste the reviewed source code, press **Enter**, and run `bf.help()`.
+
+Chrome may block pasting into DevTools as a self-XSS safety measure. Follow the warning shown by Chrome's console; do not bypass it for code from an untrusted source.
+
+Official help: [Chrome DevTools](https://developer.chrome.com/docs/devtools/).
+
+### Mozilla Firefox
+
+1. Open the target website.
+2. Open the Web Console with **Ctrl + Shift + K** (Windows/Linux).
+3. On macOS, use **Option + Command + K**.
+4. Paste the reviewed source into the console and press **Enter**.
+5. Run `bf.help()`.
+
+Firefox may display a warning about pasting code. Read the warning and follow the browser's on-screen instructions only after verifying the source.
+
+Official help: [Firefox Developer Tools](https://firefox-source-docs.mozilla.org/devtools-user/).
+
+### Microsoft Edge
+
+1. Open the target website.
+2. Open DevTools with **F12** or **Ctrl + Shift + J** (Windows/Linux).
+3. On macOS, use **Option + Command + J**.
+4. Select **Console**.
+5. Paste the reviewed source, press **Enter**, and run `bf.help()`.
+
+If Edge displays a warning that pasting is disabled, follow its on-screen guidance only after checking the source.
+
+Official help: [Microsoft Edge DevTools](https://learn.microsoft.com/microsoft-edge/devtools/).
+
+### Brave
+
+1. Open the target website in Brave.
+2. Open DevTools with **F12** or **Ctrl + Shift + J** (Windows/Linux).
+3. On macOS, use **Option + Command + J**.
+4. Select **Console**.
+5. Paste the reviewed source, press **Enter**, and run `bf.help()`.
+
+Brave is Chromium-based, so its DevTools workflow and paste-protection prompts are similar to Chrome's.
+
+Official help: [Brave Help Center](https://support.brave.com/).
+
+### Opera and Opera GX
+
+1. Open the target website.
+2. Open Developer Tools with **Ctrl + Shift + I** (Windows/Linux) or **Option + Command + I** (macOS). You can also use the browser menu to open Developer Tools.
+3. Select **Console**.
+4. Paste the reviewed source, press **Enter**, and run `bf.help()`.
+
+If Developer Tools are not available from the menu, check Opera's settings and keyboard-shortcut help for your version.
+
+Official help: [Opera Help](https://help.opera.com/).
+
+### Vivaldi
+
+1. Open the target website.
+2. Open Developer Tools with **F12** or **Ctrl + Shift + I** (Windows/Linux). On macOS, use **Option + Command + I**.
+3. Select **Console**.
+4. Paste the reviewed source, press **Enter**, and run `bf.help()`.
+
+Vivaldi is Chromium-based; console behavior and paste-protection prompts may resemble Chrome's.
+
+Official help: [Vivaldi Help](https://help.vivaldi.com/).
+
+### Safari (macOS)
+
+Safari's Web Inspector must be enabled before it can be used.
+
+1. Open Safari.
+2. Open **Safari → Settings → Advanced**.
+3. Enable **Show features for web developers** (on older Safari versions, the option may be named **Show Develop menu in menu bar**).
+4. Open the target website.
+5. Choose **Develop → Show Web Inspector**, or use **Option + Command + I**.
+6. Select **Console**.
+7. Paste the reviewed source, press **Enter**, and run `bf.help()`.
+
+Safari is supported only where its Web Inspector provides a JavaScript console. Menu labels can differ between macOS and Safari versions.
+
+Official help: [Safari Web Inspector](https://webkit.org/web-inspector/).
+
+## 3. Operating system notes
+
+The browser steps above are the same regardless of operating system; the main differences are keyboard shortcuts and how DevTools is opened.
+
+### Windows 10 and Windows 11
+
+- Common shortcut: **F12** to open DevTools.
+- Chrome/Edge/Brave: **Ctrl + Shift + J** opens the Console directly.
+- Firefox: **Ctrl + Shift + K** opens the Web Console.
+- On some laptops, you may need **Fn + F12** because the function keys control hardware features.
+- If DevTools are disabled by an organization or administrator, do not attempt to bypass that policy.
+
+### macOS
+
+- Chrome/Edge/Brave: **Option + Command + J** opens the Console.
+- Firefox: **Option + Command + K** opens the Web Console.
+- Safari: enable the Develop features first; then use **Option + Command + I** for Web Inspector.
+- On some keyboards, the Option key may be labeled **Alt**.
+
+### Linux
+
+- Chrome/Chromium/Brave/Edge: **F12** or **Ctrl + Shift + J**.
+- Firefox: **Ctrl + Shift + K**.
+- Opera/Vivaldi: **F12** or **Ctrl + Shift + I**.
+- Desktop environments or window managers may intercept function keys. If a shortcut does not work, open Developer Tools from the browser menu.
+
+### ChromeOS
+
+- Open Chrome on the target page.
+- Use **Ctrl + Shift + J** to open the Console, or open Developer Tools from Chrome's menu.
+- Paste the reviewed source, press **Enter**, and run `bf.help()`.
+
+## 4. Mobile devices and other platforms
+
+BF Console is designed for a desktop-class browser with a full Developer Tools JavaScript console.
+
+- **Android and iOS browsers:** ordinary mobile browser apps generally do not provide the same full DevTools console. BF Console is not officially supported in their standard browsing interface.
+- **iPadOS:** desktop-class browsing features vary by browser and system version; a full JavaScript console may not be available.
+- **Embedded browsers and in-app web views:** support depends on whether the host application exposes Developer Tools.
+- **Other operating systems:** if your browser provides a JavaScript DevTools console that can execute pasted source in the current page context, the same Quick Start procedure may work. This is not a guarantee of compatibility.
+
+Do not install unofficial extensions or remote scripts as a workaround.
+
+## 5. Troubleshooting
+
+| Problem | What to try |
+|---|---|
+| DevTools does not open | Open Developer Tools from the browser menu. Check whether your keyboard requires **Fn** with function keys. |
+| No Console panel is visible | Select the **Console** tab in DevTools. |
+| The browser blocks pasting | Read the browser's self-XSS warning and follow its instructions only after reviewing the official source. |
+| `bf is not defined` | Check that the full script was pasted and executed without syntax errors. |
+| BF Console says a global is already occupied | Reload the page, then load BF Console before other scripts that might define the same global. |
+| Commands are missing | Run `bf.help()`; site-specific commands appear only on their supported websites. |
+| A command returns no results | The website may not have rendered matching content, or its page structure may have changed. |
+| Clipboard command fails | Browser clipboard permissions and secure-context restrictions may prevent `bf.copyurl()` from working. |
+| BF Console disappears after navigation | This is expected. Reload the source on the new page. |
+
+## 6. Compatibility and limitations
+
+- Use a current desktop version of Chrome, Firefox, Edge, Brave, Opera, Opera GX, Vivaldi, or Safari.
+- Browser menus, shortcuts, and paste-protection behavior can change between versions.
+- BF Console inspects the current page's rendered DOM and browser APIs; it does not bypass browser security boundaries.
+- Cross-origin frames, browser-internal pages, extension pages, and restricted pages may not be accessible.
+- Site-specific commands depend on the website's current DOM and may stop working after redesigns.
+- BF Console is not a browser extension and does not automatically run on every page.
