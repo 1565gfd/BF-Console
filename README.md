@@ -1,20 +1,20 @@
-# BF Console
+# WebForge Console
 
 **Universal Web Toolkit for DevTools** — a small JavaScript command library you can load manually in the browser's developer console.
 
-BF Console provides:
+WebForge Console provides:
 - universal read-only page inspection commands;
 - site-specific command packs for supported websites;
 - searchable command discovery;
 - a simple registry for adding your own commands.
 
-> BF Console is a browser-page helper, not a browser extension. Paste the script again after a page reload or when you navigate to another site.
+> WebForge Console is a browser-page helper, not a browser extension. Paste the script again after a page reload or when you navigate to another site.
 
 ## Quick start
 
 1. Open a website.
 2. Open DevTools (`F12`) and select **Console**.
-3. Open [`src/bf-console.js`](src/bf-console.js), copy its full contents, paste into the console, and press Enter.
+3. Open [`src/webforge-console.js`](src/webforge-console.js), copy its full contents, paste into the console, and press Enter.
 4. Run:
 
 ```js
@@ -33,7 +33,7 @@ bf.search("images")
 
 These instructions appear on the repository front page so you can get started without opening a separate guide.
 
-BF Console works in desktop browsers that provide a JavaScript developer console. It is a manually loaded script, not an extension.
+WebForge Console works in desktop browsers that provide a JavaScript developer console. It is a manually loaded script, not an extension.
 
 ### Chromium-based browsers
 
@@ -51,21 +51,21 @@ The following browsers use Chromium DevTools. The steps are almost identical:
 
 **Steps:**
 
-1. Open the website where you want to use BF Console.
+1. Open the website where you want to use WebForge Console.
 2. Open Developer Tools:
    - **Windows/Linux:** press `F12` or `Ctrl + Shift + J` to open the Console.
    - **macOS:** press `Option + Command + J`.
    - You can also open the browser menu and choose **More tools → Developer tools** (the menu wording may vary).
 3. Select the **Console** tab if it is not already selected.
-4. Open [`src/bf-console.js`](src/bf-console.js) in this repository.
+4. Open [`src/webforge-console.js`](src/webforge-console.js) in this repository.
 5. Copy the entire file, paste it into the Console, and press **Enter**.
-6. Check that BF Console loaded by running `bf.help()`.
+6. Check that WebForge Console loaded by running `bf.help()`.
 
 ### Mozilla Firefox
 
 1. Open the target website.
 2. Press `Ctrl + Shift + K` on Windows/Linux or `Option + Command + K` on macOS.
-3. Open [`src/bf-console.js`](src/bf-console.js), copy the full file, paste it into the Web Console, and press **Enter**.
+3. Open [`src/webforge-console.js`](src/webforge-console.js), copy the full file, paste it into the Web Console, and press **Enter**.
 4. Run `bf.help()` to verify that it loaded.
 
 ### Tor Browser
@@ -74,10 +74,10 @@ Tor Browser is based on Firefox.
 
 1. Open the target website.
 2. Open the Web Console with `Ctrl + Shift + K` (Windows/Linux) or `Option + Command + K` (macOS).
-3. Paste the complete contents of [`src/bf-console.js`](src/bf-console.js) and press **Enter**.
+3. Paste the complete contents of [`src/webforge-console.js`](src/webforge-console.js) and press **Enter**.
 4. Run `bf.help()`.
 
-Tor Browser's privacy settings and site protections may limit some browser APIs or page information. BF Console does not disable or bypass those protections.
+Tor Browser's privacy settings and site protections may limit some browser APIs or page information. WebForge Console does not disable or bypass those protections.
 
 ### Firefox-based alternative browsers
 
@@ -88,7 +88,7 @@ The following browsers generally use Firefox-style developer tools:
 - Floorp
 - Zen Browser
 
-Open the browser's Web Console (usually `Ctrl + Shift + K` on Windows/Linux; macOS shortcuts may vary), paste the complete contents of [`src/bf-console.js`](src/bf-console.js), and press **Enter**. Then run `bf.help()`.
+Open the browser's Web Console (usually `Ctrl + Shift + K` on Windows/Linux; macOS shortcuts may vary), paste the complete contents of [`src/webforge-console.js`](src/webforge-console.js), and press **Enter**. Then run `bf.help()`.
 
 If the shortcut differs, open the browser menu and look for **Web Developer**, **Developer Tools**, or **Browser Tools**, then select **Web Console**.
 
@@ -97,16 +97,16 @@ If the shortcut differs, open the browser menu and look for **Web Developer**, *
 1. Open Safari settings and enable the **Show features for web developers** / **Show Develop menu in menu bar** option. The wording depends on the Safari version.
 2. Open the target website.
 3. From the menu bar, choose **Develop → Show JavaScript Console**.
-4. Paste the complete contents of [`src/bf-console.js`](src/bf-console.js) and press **Return**.
+4. Paste the complete contents of [`src/webforge-console.js`](src/webforge-console.js) and press **Return**.
 5. Run `bf.help()`.
 
 ### Mobile browsers
 
-Most mobile browsers do not provide a normal, built-in developer console that supports this workflow. BF Console is intended primarily for desktop browsers. Mobile remote-debugging workflows depend on the device, operating system, and browser and are not covered by this quick-start guide.
+Most mobile browsers do not provide a normal, built-in developer console that supports this workflow. WebForge Console is intended primarily for desktop browsers. Mobile remote-debugging workflows depend on the device, operating system, and browser and are not covered by this quick-start guide.
 
 ### Important notes
 
-- Run BF Console on the page where you want to inspect content.
+- Run WebForge Console on the page where you want to inspect content.
 - The script is not permanently installed. Run it again after reloading the page or navigating to another website.
 - Browser versions, settings, extensions, and website policies can affect DevTools behavior.
 - Some browser APIs or page data may be unavailable due to permissions, privacy protections, or cross-origin restrictions.
@@ -150,13 +150,13 @@ Site commands inspect the DOM already rendered in the current tab. Website redes
 
 ## Add a command
 
-In `src/bf-console.js`, add a `register(...)` call before the `const api = { ... }` section:
+In `src/webforge-console.js`, add a `register(...)` call before the `const api = { ... }` section:
 
 ```js
 register(
   "hello",
   "Print a friendly message",
-  () => console.log("Hello from BF Console!"),
+  () => console.log("Hello from WebForge Console!"),
   { tags: ["example", "demo"] }
 );
 ```
@@ -185,22 +185,22 @@ Then call `bf.github.mycheck()` on GitHub.
 
 - URL output redacts values for common sensitive query and fragment parameter names (for example, tokens, secrets, session IDs, API keys and authorization codes). This is best-effort protection, not a guarantee that every secret-bearing URL is detected.
 - Storage inspection handles LocalStorage and SessionStorage access failures independently.
-- BF Console refuses to install if either `window.bf` or `window.__BF_CONSOLE__` is already present.
+- WebForge Console refuses to install if either `window.bf` or `window.__BF_CONSOLE__` is already present.
 - Run automated tests with `npm test`; GitHub Actions runs them on pushes and pull requests.
-- No remote script loading, telemetry, analytics, or network transmission is performed by BF Console.
+- No remote script loading, telemetry, analytics, or network transmission is performed by WebForge Console.
 - The built-in commands are observational. They do not submit forms, change account settings, delete data, or bypass access controls.
 - Storage and cookie commands show names only, never values.
 - The library does not read passwords, authentication tokens, private messages, or server-side databases.
 - `bf.find()` returns DOM element references to the local DevTools console because inspecting elements is its purpose. Do not share console output if the page contains private information.
 - Browser APIs and site policies may restrict access to some information.
-- Only run code you have reviewed. A page's own scripts and browser extensions remain outside BF Console's security guarantees.
+- Only run code you have reviewed. A page's own scripts and browser extensions remain outside WebForge Console's security guarantees.
 
 ## Project structure
 
 ```text
-BF-Console/
+WebForge-Console/
 ├── src/
-│   └── bf-console.js
+│   └── webforge-console.js
 ├── docs/
 │   ├── BROWSER-GUIDE.md
 │   ├── COMMANDS.md
