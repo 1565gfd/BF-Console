@@ -415,9 +415,6 @@
   Object.defineProperty(window, GLOBAL_KEY, {
     value: api, configurable: true, enumerable: false, writable: false
   });
-  Object.defineProperty(window, "webforge", {
-    value: api, configurable: true, enumerable: true, writable: false
-  });
   Object.defineProperty(window, "bf", {
     value: api, configurable: true, enumerable: true, writable: false
   });
