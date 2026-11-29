@@ -1,6 +1,6 @@
 # Security notes
 
-BF Console is designed as a local, manually loaded DevTools helper.
+BitForge's Console is designed as a local, manually loaded DevTools helper.
 
 ## Data handling
 - The project contains no API keys, passwords, tokens, private endpoints, or `.env` files.
