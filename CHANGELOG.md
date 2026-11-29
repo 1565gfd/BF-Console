@@ -2,6 +2,18 @@
 
 All notable changes to BitForge's Console are documented in this file.
 
+## [1.0.5] - 2026-11-29
+
+### Added
+- Added `bf.add()` to register custom commands at runtime.
+- Added `bf.alias()` to create short aliases for built-in and custom commands.
+- Added `bf.command()` to execute commands by name or alias.
+- Included aliases in `bf.list()` metadata.
+
+### Changed
+- Updated the runtime and package version to `1.0.5`.
+- Custom commands and aliases are session-only and cleared after a page reload.
+
 ## [1.0.3] - 2026-11-29
 
 ### Fixed
