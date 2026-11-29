@@ -96,7 +96,7 @@ register(
 
 Then call `bf.github.mycheck()` on GitHub.
 
-## Security model
+## Security model\n\n- URL output redacts values for common sensitive query and fragment parameter names (for example, tokens, secrets, session IDs, API keys and authorization codes). This is best-effort protection, not a guarantee that every secret-bearing URL is detected.\n- Storage inspection handles LocalStorage and SessionStorage access failures independently.\n- BF Console refuses to install if either `window.bf` or `window.__BF_CONSOLE__` is already present.\n- Run automated tests with `npm test`; GitHub Actions runs them on pushes and pull requests.
 
 - No remote script loading, telemetry, analytics, or network transmission is performed by BF Console.
 - The built-in commands are observational. They do not submit forms, change account settings, delete data, or bypass access controls.
