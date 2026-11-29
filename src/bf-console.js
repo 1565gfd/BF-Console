@@ -59,33 +59,55 @@
     return String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
   }
 
-  const SENSITIVE_PARAM = /(?:token|secret|password|passwd|auth|session|cookie|api[-_]?key|access[-_]?key|signature|sig|credential|code|jwt|assertion|client[-_]?secret|state|ticket)/i;
+  // Match sensitive parameter names as complete hyphen/underscore-delimited tokens.
+  // This avoids false positives such as "author" or "zipcode".
+  const SENSITIVE_PARAM = /(?:^|[-_])(?:token|secret|password|passwd|auth|session|cookie|api[-_]?key|access[-_]?key|signature|sig|credential|code|jwt|assertion|state|ticket)(?=$|[-_])/i;
 
-  // Redact likely credentials from query strings and URL fragments before display.
+  function redactParams(params) {
+    let changed = false;
+    for (const key of [...params.keys()]) {
+      if (SENSITIVE_PARAM.test(key)) {
+        params.set(key, "[REDACTED]");
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  // Redact likely credentials from URL query strings and both ordinary and SPA hash queries.
   function sanitizeUrl(rawUrl) {
     try {
       const url = new URL(String(rawUrl), location.href);
       if (url.username) url.username = "[REDACTED]";
       if (url.password) url.password = "[REDACTED]";
-      for (const key of [...url.searchParams.keys()]) {
-        if (SENSITIVE_PARAM.test(key)) url.searchParams.set(key, "[REDACTED]");
-      }
-      if (url.hash && url.hash.includes("=")) {
-        const prefix = url.hash.startsWith("#/") ? "#/" : "#";
-        const params = new URLSearchParams(url.hash.slice(prefix.length));
-        let changed = false;
-        for (const key of [...params.keys()]) {
-          if (SENSITIVE_PARAM.test(key)) {
-            params.set(key, "[REDACTED]");
-            changed = true;
-          }
+
+      redactParams(url.searchParams);
+
+      if (url.hash) {
+        const routeQueryIndex = url.hash.indexOf("?");
+        if (url.hash.startsWith("#/") && routeQueryIndex !== -1) {
+          const route = url.hash.slice(0, routeQueryIndex);
+          const params = new URLSearchParams(url.hash.slice(routeQueryIndex + 1));
+          if (redactParams(params)) url.hash = route + "?" + params.toString();
+        } else if (url.hash.includes("=")) {
+          const params = new URLSearchParams(url.hash.slice(1));
+          if (redactParams(params)) url.hash = "#" + params.toString();
         }
-        if (changed) url.hash = prefix + params.toString();
       }
+
       return url.href;
     } catch {
       return "[INVALID URL]";
     }
+  }
+
+  function displayImageSource(rawSource) {
+    const source = String(rawSource || "");
+    if (/^data:/i.test(source)) {
+      const commaIndex = source.indexOf(",");
+      return commaIndex === -1 ? "[INLINE DATA IMAGE]" : source.slice(0, commaIndex) + ",[omitted]";
+    }
+    return sanitizeUrl(source);
   }
 
   function getStorageKeys(storageName) {
@@ -251,7 +273,7 @@
 
   register("images", "List images and their dimensions", () => {
     const images = [...document.images].map(image => ({
-      src: sanitizeUrl(image.currentSrc || image.src),
+      src: displayImageSource(image.currentSrc || image.src),
       alt: safeText(image.alt, 100),
       width: image.naturalWidth,
       height: image.naturalHeight,
@@ -263,7 +285,7 @@
 
   register("copyurl", "Copy the current page URL", async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(sanitizeUrl(location.href));
       console.info("[BF Console] URL copied.");
       return true;
     } catch {
@@ -280,7 +302,8 @@
           const url = new URL(anchor.href);
           const parts = url.pathname.split("/").filter(Boolean);
           if (url.hostname !== "github.com" || parts.length !== 2) return null;
-          return { name: safeText(anchor.innerText || `${parts[0]}/${parts[1]}`), url: url.href };
+          const safeUrl = sanitizeUrl(url.href);
+          return { name: safeText(anchor.innerText || `${parts[0]}/${parts[1]}`), url: safeUrl };
         } catch { return null; }
       }).filter(Boolean);
     const unique = [...new Map(matches.map(item => [item.url, item])).values()];
@@ -292,7 +315,7 @@
     const videos = [...document.querySelectorAll("ytd-video-renderer, ytd-rich-item-renderer, ytd-compact-video-renderer")]
       .map(element => ({
         title: safeText(element.querySelector("#video-title")?.textContent),
-        url: element.querySelector("a#thumbnail")?.href || element.querySelector("#video-title")?.href
+        url: sanitizeUrl(element.querySelector("a#thumbnail")?.href || element.querySelector("#video-title")?.href || "")
       })).filter(video => video.url);
     table(videos);
     return videos;
@@ -301,7 +324,7 @@
   register("google.results", "Google: list links from visible search results", () => {
     const results = [...document.querySelectorAll("a")]
       .filter(anchor => anchor.querySelector("h3"))
-      .map(anchor => ({ title: safeText(anchor.querySelector("h3").innerText), url: anchor.href }))
+      .map(anchor => ({ title: safeText(anchor.querySelector("h3").innerText), url: sanitizeUrl(anchor.href) }))
       .filter(result => result.title && result.url);
     table(results);
     return results;
@@ -321,7 +344,7 @@
     const posts = [...document.querySelectorAll("shreddit-post, article")]
       .map(element => ({
         title: safeText(element.getAttribute("post-title") || element.querySelector("h3")?.innerText),
-        url: element.getAttribute("permalink") || element.querySelector('a[href*="/comments/"]')?.href
+        url: sanitizeUrl(element.getAttribute("permalink") || element.querySelector('a[href*="/comments/"]')?.href || "")
       })).filter(post => post.title || post.url);
     table(posts);
     return posts;
@@ -331,7 +354,7 @@
     const questions = [...document.querySelectorAll(".s-post-summary")]
       .map(element => ({
         title: safeText(element.querySelector(".s-link")?.innerText),
-        url: element.querySelector(".s-link")?.href
+        url: sanitizeUrl(element.querySelector(".s-link")?.href || "")
       })).filter(question => question.title && question.url);
     table(questions);
     return questions;
