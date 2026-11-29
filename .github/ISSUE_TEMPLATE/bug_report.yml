@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem in WebForge Console.
+description: Report a reproducible problem in BF Console.
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -40,7 +40,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: WebForge Console version
+      label: BF Console version
       placeholder: "1.0.0"
     validations:
       required: true
