@@ -124,7 +124,7 @@
       tags: command.tags.join(", ")
     }));
     return table(rows);
-  }, { tags: ["find", "search", "search"] });
+  }, { tags: ["find", "search"] });
 
   register("about", "Show details for a command", name => {
     const command = registry.get(String(name || ""));
@@ -151,7 +151,7 @@
     };
     console.info("[BF Console] Current website", result);
     return result;
-  }, { tags: ["domain", "website", "website"] });
+  }, { tags: ["domain", "website"] });
 
   register("inspect", "Summarize the current page", () => {
     const result = {
@@ -221,13 +221,13 @@
     };
     console.info("[BF Console] Storage values are intentionally hidden.", result);
     return result;
-  }, { tags: ["localstorage", "sessionstorage", "storage", "storage"] });
+  }, { tags: ["localstorage", "sessionstorage", "storage"] });
 
   register("cookies", "List available cookie names without their values", () => {
     const names = document.cookie.split(";").map(item => item.trim().split("=")[0]).filter(Boolean);
     console.info("[BF Console] Cookie values are not displayed.", names);
     return names;
-  }, { tags: ["cookies", "privacy", "cookies"] });
+  }, { tags: ["cookies", "privacy"] });
 
   register("network", "List recent resources from the Performance API", () => {
     const resources = performance.getEntriesByType("resource").slice(-60).map(entry => ({
@@ -238,7 +238,7 @@
     }));
     table(resources);
     return resources;
-  }, { tags: ["network", "performance", "requests", "network"] });
+  }, { tags: ["network", "performance", "requests"] });
 
   register("links", "List unique external links", () => {
     const links = [...new Set([...document.links].map(link => link.href).filter(href => {
@@ -247,7 +247,7 @@
     }).map(sanitizeUrl))];
     table(links.slice(0, 150).map(url => ({ url })));
     return links;
-  }, { tags: ["links", "links"] });
+  }, { tags: ["links"] });
 
   register("images", "List images and their dimensions", () => {
     const images = [...document.images].map(image => ({
@@ -259,7 +259,7 @@
     }));
     table(images.slice(0, 150));
     return images;
-  }, { tags: ["images", "media", "images"] });
+  }, { tags: ["images", "media"] });
 
   register("copyurl", "Copy the current page URL", async () => {
     try {
@@ -270,7 +270,7 @@
       console.warn("[BF Console] The browser denied clipboard access.");
       return false;
     }
-  }, { tags: ["clipboard", "copy", "copy"] });
+  }, { tags: ["clipboard", "copy"] });
 
   // Site-specific commands. These inspect only information already rendered in the page.
   register("github.repos", "GitHub: find repository links in the current DOM", () => {
@@ -286,7 +286,7 @@
     const unique = [...new Map(matches.map(item => [item.url, item])).values()];
     table(unique.slice(0, 100));
     return unique;
-  }, { sites: ["github"], tags: ["github", "repositories", "repositories"] });
+  }, { sites: ["github"], tags: ["github", "repositories"] });
 
   register("youtube.videos", "YouTube: list video cards rendered on the page", () => {
     const videos = [...document.querySelectorAll("ytd-video-renderer, ytd-rich-item-renderer, ytd-compact-video-renderer")]
@@ -296,7 +296,7 @@
       })).filter(video => video.url);
     table(videos);
     return videos;
-  }, { sites: ["youtube"], tags: ["youtube", "videos", "videos"] });
+  }, { sites: ["youtube"], tags: ["youtube", "videos"] });
 
   register("google.results", "Google: list links from visible search results", () => {
     const results = [...document.querySelectorAll("a")]
@@ -305,7 +305,7 @@
       .filter(result => result.title && result.url);
     table(results);
     return results;
-  }, { sites: ["google"], tags: ["google", "search", "results", "results"] });
+  }, { sites: ["google"], tags: ["google", "search", "results"] });
 
   register("discord.info", "Discord: detect whether the web interface is loaded", () => {
     const result = {
@@ -325,7 +325,7 @@
       })).filter(post => post.title || post.url);
     table(posts);
     return posts;
-  }, { sites: ["reddit"], tags: ["reddit", "posts", "posts"] });
+  }, { sites: ["reddit"], tags: ["reddit", "posts"] });
 
   register("stackoverflow.questions", "Stack Overflow: list titles of visible questions", () => {
     const questions = [...document.querySelectorAll(".s-post-summary")]
@@ -335,7 +335,7 @@
       })).filter(question => question.title && question.url);
     table(questions);
     return questions;
-  }, { sites: ["stackoverflow"], tags: ["stackoverflow", "questions", "questions"] });
+  }, { sites: ["stackoverflow"], tags: ["stackoverflow", "questions"] });
 
   const api = {
     version: VERSION,
