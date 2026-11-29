@@ -146,5 +146,5 @@ test("unknown commands are handled without throwing", () => {
 
 
 test("runtime source contains English-only text", () => {
-  assert.doesNotMatch(source, /[\\u0400-\\u04FF]/u);
+  assert.doesNotMatch(source, /[\u0400-\u04FF]/u);
 });
