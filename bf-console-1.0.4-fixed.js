@@ -1,5 +1,5 @@
 /*!
- * WebForge Console — Universal Web Toolkit
+ * BF Console — Universal Web Toolkit
  * Version: 1.0.4
  * License: MIT
  *
@@ -10,12 +10,11 @@
   "use strict";
 
   const VERSION = "1.0.4";
-  const GLOBAL_KEY = "__WEBFORGE_CONSOLE__";
-  const LEGACY_GLOBAL_KEY = "__BF_CONSOLE__";
+  const GLOBAL_KEY = "__BF_CONSOLE__";
 
   // Never overwrite globals that may belong to the website.
-  if ("webforge" in window || "bf" in window || GLOBAL_KEY in window || LEGACY_GLOBAL_KEY in window) {
-    console.warn("[WebForge Console] Installation aborted: window.bf or window.__BF_CONSOLE__ is already in use.");
+  if ("bf" in window || GLOBAL_KEY in window) {
+    console.warn("[BF Console] Installation aborted: window.bf or window.__BF_CONSOLE__ is already in use.");
     return;
   }
 
@@ -36,7 +35,7 @@
   const registry = new Map();
 
   function register(name, description, handler, options = {}) {
-    if (registry.has(name)) throw new Error(`Duplicate WebForge command: ${name}`);
+    if (registry.has(name)) throw new Error(`Duplicate BF command: ${name}`);
     registry.set(name, {
       name,
       description,
@@ -52,7 +51,7 @@
 
   function table(rows) {
     if (rows.length) console.table(rows);
-    else console.info("[WebForge Console] No results found.");
+    else console.info("[BF Console] No results found.");
     return rows;
   }
 
@@ -137,13 +136,13 @@
 
   register("help", "List commands available on this website", () => {
     const rows = [...registry.values()].filter(isAvailable).map(command => ({
-      command: `webforge.${command.name}()`,
+      command: `bf.${command.name}()`,
       description: command.description,
       tags: command.tags.join(", ")
     }));
-    console.info(`WebForge Console v${VERSION} · site: ${detectedSite}`);
+    console.info(`BF Console v${VERSION} · site: ${detectedSite}`);
     table(rows);
-    console.info('Search: webforge.search("term") · Details: webforge.about("command")');
+    console.info('Search: bf.search("term") · Details: bf.about("command")');
     return rows;
   }, { tags: ["help", "documentation"] });
 
@@ -153,7 +152,7 @@
       !q || [command.name, command.description, ...command.tags, ...command.sites]
         .join(" ").toLowerCase().includes(q)
     ).map(command => ({
-      command: `webforge.${command.name}()`,
+      command: `bf.${command.name}()`,
       description: command.description,
       tags: command.tags.join(", ")
     }));
@@ -163,11 +162,11 @@
   register("about", "Show details for a command", name => {
     const command = registry.get(String(name || ""));
     if (!command || !isAvailable(command)) {
-      console.warn("[WebForge Console] Command not found or unavailable on this website.");
+      console.warn("[BF Console] Command not found or unavailable on this website.");
       return null;
     }
     const result = {
-      command: `webforge.${command.name}()`,
+      command: `bf.${command.name}()`,
       description: command.description,
       sites: command.sites.join(", "),
       tags: command.tags.join(", ")
@@ -183,7 +182,7 @@
       url: sanitizeUrl(location.href),
       title: document.title
     };
-    console.info("[WebForge Console] Current website", result);
+    console.info("[BF Console] Current website", result);
     return result;
   }, { tags: ["domain", "website"] });
 
@@ -201,7 +200,7 @@
       links: document.links.length,
       forms: document.forms.length
     };
-    console.info("[WebForge Console] Page diagnostics", result);
+    console.info("[BF Console] Page diagnostics", result);
     return result;
   }, { tags: ["diagnostics", "page", "inspection"] });
 
@@ -228,12 +227,12 @@
 
   register("find", "Find elements using a CSS selector", selector => {
     if (!selector) {
-      console.info('Example: webforge.find("button.primary")');
+      console.info('Example: bf.find("button.primary")');
       return [];
     }
     try {
       const nodes = [...document.querySelectorAll(String(selector))];
-      console.info(`[WebForge Console] Elements found: ${nodes.length}`);
+      console.info(`[BF Console] Elements found: ${nodes.length}`);
       table(nodes.slice(0, 100).map((element, index) => ({
         number: index + 1,
         tag: element.tagName.toLowerCase(),
@@ -243,7 +242,7 @@
       })));
       return nodes;
     } catch (error) {
-      console.error("[WebForge Console] Invalid CSS selector:", error.message);
+      console.error("[BF Console] Invalid CSS selector:", error.message);
       return [];
     }
   }, { tags: ["selector", "dom", "elements"] });
@@ -253,13 +252,13 @@
       localStorage: getStorageKeys("localStorage"),
       sessionStorage: getStorageKeys("sessionStorage")
     };
-    console.info("[WebForge Console] Storage values are intentionally hidden.", result);
+    console.info("[BF Console] Storage values are intentionally hidden.", result);
     return result;
   }, { tags: ["localstorage", "sessionstorage", "storage"] });
 
   register("cookies", "List available cookie names without their values", () => {
     const names = document.cookie.split(";").map(item => item.trim().split("=")[0]).filter(Boolean);
-    console.info("[WebForge Console] Cookie values are not displayed.", names);
+    console.info("[BF Console] Cookie values are not displayed.", names);
     return names;
   }, { tags: ["cookies", "privacy"] });
 
@@ -298,10 +297,10 @@
   register("copyurl", "Copy the current page URL", async () => {
     try {
       await navigator.clipboard.writeText(sanitizeUrl(location.href));
-      console.info("[WebForge Console] URL copied.");
+      console.info("[BF Console] URL copied.");
       return true;
     } catch {
-      console.warn("[WebForge Console] The browser denied clipboard access.");
+      console.warn("[BF Console] The browser denied clipboard access.");
       return false;
     }
   }, { tags: ["clipboard", "copy"] });
@@ -352,7 +351,7 @@
       appDetected: Boolean(document.querySelector("#app-mount")),
       url: sanitizeUrl(location.href)
     };
-    console.info("[WebForge Console] Discord page info", result);
+    console.info("[BF Console] Discord page info", result);
     return result;
   }, { sites: ["discord"], tags: ["discord", "info"] });
 
@@ -391,7 +390,7 @@
     run(name, ...args) {
       const command = registry.get(String(name));
       if (!command || !isAvailable(command)) {
-        console.warn(`[WebForge Console] Command "${name}" not found or unavailable on this website. Try webforge.search("${name}").`);
+        console.warn(`[BF Console] Command "${name}" not found or unavailable on this website. Try bf.search("${name}").`);
         return undefined;
       }
       return command.handler(...args);
@@ -426,8 +425,8 @@
     value: api, configurable: true, enumerable: false, writable: false
   });
 
-  console.info(`%cWebForge Console v${VERSION} loaded`, "color:#7c9cff;font-weight:bold;font-size:14px");
+  console.info(`%cBF Console v${VERSION} loaded`, "color:#7c9cff;font-weight:bold;font-size:14px");
   console.info(`Detected site: ${detectedSite} (${hostname})`);
-  console.info('Run webforge.help() to list commands or webforge.search("term") to search.');
+  console.info('Run bf.help() to list commands or bf.search("term") to search.');
 })();
 
