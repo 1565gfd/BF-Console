@@ -148,3 +148,91 @@ test("unknown commands are handled without throwing", () => {
 test("runtime source contains English-only text", () => {
   assert.doesNotMatch(source, /[\u0400-\u04FF]/u);
 });
+
+
+test("runtime exposes the expected version and public API", () => {
+  const { context } = boot();
+  assert.equal(context.bf.version, "1.0.2");
+  for (const method of ["help", "search", "about", "run", "list"]) {
+    assert.equal(typeof context.bf[method], "function");
+  }
+});
+
+test("site detection does not accept lookalike domains", () => {
+  const trusted = boot({ hostname: "docs.github.com" }).context;
+  const lookalike = boot({ hostname: "github.com.example.org" }).context;
+  assert.ok(trusted.bf.list().some(command => command.name === "github.repos"));
+  assert.ok(!lookalike.bf.list().some(command => command.name === "github.repos"));
+});
+
+test("cookie results contain names but never cookie values", () => {
+  const { context } = boot();
+  context.document.cookie = "session_id=COOKIE_SECRET; theme=dark";
+  const result = context.bf.cookies();
+  assert.deepEqual(Array.from(result), ["session_id", "theme"]);
+  assert.doesNotMatch(JSON.stringify(result), /COOKIE_SECRET|dark/);
+});
+
+test("network results are limited to the latest 60 resources", () => {
+  const { context } = boot();
+  context.performance.getEntriesByType = () => Array.from({ length: 75 }, (_, index) => ({
+    name: `https://cdn.example/${index}.js`,
+    initiatorType: "script",
+    duration: index,
+    transferSize: 10
+  }));
+  const result = context.bf.network();
+  assert.equal(result.length, 60);
+  assert.match(result[0].url, /15\.js$/);
+  assert.match(result[59].url, /74\.js$/);
+});
+
+test("external links are unique and internal links are excluded", () => {
+  const { context } = boot();
+  context.document.links = [
+    { href: "https://outside.example/a" },
+    { href: "https://outside.example/a" },
+    { href: "https://example.com/internal" }
+  ];
+  const result = context.bf.links();
+  assert.deepEqual(Array.from(result), ["https://outside.example/a"]);
+});
+
+test("copyurl redacts credentials before writing to the clipboard", async () => {
+  let copied = "";
+  const { context } = boot({
+    href: "https://example.com/callback?access_token=COPY_SECRET&view=1"
+  });
+  context.navigator.clipboard.writeText = async value => { copied = value; };
+  assert.equal(await context.bf.copyurl(), true);
+  assert.doesNotMatch(copied, /COPY_SECRET/);
+  assert.match(copied, /access_token=%5BREDACTED%5D/);
+});
+
+test("SPA hash-route query credentials are redacted", () => {
+  const { context } = boot({
+    href: "https://example.com/#/callback?access_token=SPA_SECRET&state=STATE_SECRET"
+  });
+  const result = context.bf.url();
+  assert.doesNotMatch(JSON.stringify(result), /SPA_SECRET|STATE_SECRET/);
+  assert.match(JSON.stringify(result), /REDACTED/);
+});
+
+test("unrelated parameter names containing sensitive substrings are preserved", () => {
+  const { context } = boot({
+    href: "https://example.com/search?zipcode=12345&view=map"
+  });
+  const result = context.bf.url();
+  assert.match(result.search, /zipcode=12345/);
+  assert.doesNotMatch(result.search, /REDACTED/);
+});
+
+test("GitHub repository command redacts credentials in repository links", () => {
+  const { context } = boot({ hostname: "github.com" });
+  context.document.querySelectorAll = selector => selector === 'a[href*="github.com/"]'
+    ? [{ href: "https://github.com/acme/project?access_token=GITHUB_SECRET", innerText: "acme/project" }]
+    : [];
+  const result = context.bf.github.repos();
+  assert.doesNotMatch(JSON.stringify(result), /GITHUB_SECRET/);
+  assert.match(result[0].url, /access_token=%5BREDACTED%5D/);
+});
