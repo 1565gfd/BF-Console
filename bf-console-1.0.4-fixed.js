@@ -421,9 +421,6 @@
   Object.defineProperty(window, "bf", {
     value: api, configurable: true, enumerable: true, writable: false
   });
-  Object.defineProperty(window, LEGACY_GLOBAL_KEY, {
-    value: api, configurable: true, enumerable: false, writable: false
-  });
 
   console.info(`%cBF Console v${VERSION} loaded`, "color:#7c9cff;font-weight:bold;font-size:14px");
   console.info(`Detected site: ${detectedSite} (${hostname})`);
