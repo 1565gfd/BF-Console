@@ -155,6 +155,7 @@
   register("help", "List commands available on this website", () => {
     const rows = [...registry.values()].filter(isAvailable).map(command => ({
       command: `bf.${command.name}()`,
+      aliases: [...aliases].filter(([, target]) => target === command.name).map(([alias]) => `bf.${alias}()`).join(", "),
       description: command.description,
       tags: command.tags.join(", ")
     }));
@@ -167,7 +168,8 @@
   register("search", "Search commands by name, description, tags, or website", query => {
     const q = safeText(query, 100).toLowerCase();
     const rows = [...registry.values()].filter(isAvailable).filter(command =>
-      !q || [command.name, command.description, ...command.tags, ...command.sites]
+      !q || [command.name, command.description, ...command.tags, ...command.sites,
+        ...[...aliases].filter(([, target]) => target === command.name).map(([alias]) => alias)]
         .join(" ").toLowerCase().includes(q)
     ).map(command => ({
       command: `bf.${command.name}()`,
