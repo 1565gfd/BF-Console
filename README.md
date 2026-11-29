@@ -29,9 +29,90 @@ bf.search("storage")
 bf.search("images")
 ```
 
-## Browser and OS setup
+## Browser setup
 
-See the [Browser and Operating System Guide](docs/BROWSER-GUIDE.md) for step-by-step instructions for Chrome, Firefox, Edge, Brave, Opera, Opera GX, Vivaldi, and Safari, plus Windows, macOS, Linux, ChromeOS, mobile limitations, and troubleshooting.
+These instructions appear on the repository front page so you can get started without opening a separate guide.
+
+BF Console works in desktop browsers that provide a JavaScript developer console. It is a manually loaded script, not an extension.
+
+### Chromium-based browsers
+
+The following browsers use Chromium DevTools. The steps are almost identical:
+
+- Google Chrome
+- Microsoft Edge
+- Brave
+- Opera and Opera GX
+- Vivaldi
+- Yandex Browser
+- Chromium
+- Arc
+- Other Chromium-based browsers
+
+**Steps:**
+
+1. Open the website where you want to use BF Console.
+2. Open Developer Tools:
+   - **Windows/Linux:** press `F12` or `Ctrl + Shift + J` to open the Console.
+   - **macOS:** press `Option + Command + J`.
+   - You can also open the browser menu and choose **More tools → Developer tools** (the menu wording may vary).
+3. Select the **Console** tab if it is not already selected.
+4. Open [`src/bf-console.js`](src/bf-console.js) in this repository.
+5. Copy the entire file, paste it into the Console, and press **Enter**.
+6. Check that BF Console loaded by running `bf.help()`.
+
+### Mozilla Firefox
+
+1. Open the target website.
+2. Press `Ctrl + Shift + K` on Windows/Linux or `Option + Command + K` on macOS.
+3. Open [`src/bf-console.js`](src/bf-console.js), copy the full file, paste it into the Web Console, and press **Enter**.
+4. Run `bf.help()` to verify that it loaded.
+
+### Tor Browser
+
+Tor Browser is based on Firefox.
+
+1. Open the target website.
+2. Open the Web Console with `Ctrl + Shift + K` (Windows/Linux) or `Option + Command + K` (macOS).
+3. Paste the complete contents of [`src/bf-console.js`](src/bf-console.js) and press **Enter**.
+4. Run `bf.help()`.
+
+Tor Browser's privacy settings and site protections may limit some browser APIs or page information. BF Console does not disable or bypass those protections.
+
+### Firefox-based alternative browsers
+
+The following browsers generally use Firefox-style developer tools:
+
+- LibreWolf
+- Waterfox
+- Floorp
+- Zen Browser
+
+Open the browser's Web Console (usually `Ctrl + Shift + K` on Windows/Linux; macOS shortcuts may vary), paste the complete contents of [`src/bf-console.js`](src/bf-console.js), and press **Enter**. Then run `bf.help()`.
+
+If the shortcut differs, open the browser menu and look for **Web Developer**, **Developer Tools**, or **Browser Tools**, then select **Web Console**.
+
+### Safari (macOS)
+
+1. Open Safari settings and enable the **Show features for web developers** / **Show Develop menu in menu bar** option. The wording depends on the Safari version.
+2. Open the target website.
+3. From the menu bar, choose **Develop → Show JavaScript Console**.
+4. Paste the complete contents of [`src/bf-console.js`](src/bf-console.js) and press **Return**.
+5. Run `bf.help()`.
+
+### Mobile browsers
+
+Most mobile browsers do not provide a normal, built-in developer console that supports this workflow. BF Console is intended primarily for desktop browsers. Mobile remote-debugging workflows depend on the device, operating system, and browser and are not covered by this quick-start guide.
+
+### Important notes
+
+- Run BF Console on the page where you want to inspect content.
+- The script is not permanently installed. Run it again after reloading the page or navigating to another website.
+- Browser versions, settings, extensions, and website policies can affect DevTools behavior.
+- Some browser APIs or page data may be unavailable due to permissions, privacy protections, or cross-origin restrictions.
+- Only paste code you have reviewed and trust.
+
+For more detailed platform notes and troubleshooting, see the [Browser and Operating System Guide](docs/BROWSER-GUIDE.md).
 
 ## Universal commands
 
@@ -106,7 +187,6 @@ Then call `bf.github.mycheck()` on GitHub.
 - Storage inspection handles LocalStorage and SessionStorage access failures independently.
 - BF Console refuses to install if either `window.bf` or `window.__BF_CONSOLE__` is already present.
 - Run automated tests with `npm test`; GitHub Actions runs them on pushes and pull requests.
-
 - No remote script loading, telemetry, analytics, or network transmission is performed by BF Console.
 - The built-in commands are observational. They do not submit forms, change account settings, delete data, or bypass access controls.
 - Storage and cookie commands show names only, never values.
@@ -122,6 +202,7 @@ BF-Console/
 ├── src/
 │   └── bf-console.js
 ├── docs/
+│   ├── BROWSER-GUIDE.md
 │   ├── COMMANDS.md
 │   └── SECURITY.md
 ├── examples/
