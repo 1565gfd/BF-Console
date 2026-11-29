@@ -2,7 +2,7 @@
 register(
   "hello",
   "Print a friendly message",
-  () => console.log("Hello from BF Console!"),
+  () => console.log("Hello from BitForge's Console!"),
   { tags: ["example", "demo"] }
 );
 
