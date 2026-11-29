@@ -1,4 +1,4 @@
-# Command reference
+# BitForge's Console — Command reference
 
 All commands run in the context of the currently open page.
 
