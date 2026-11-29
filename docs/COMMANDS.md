@@ -3,30 +3,30 @@
 All commands run in the context of the currently open page.
 
 ## Discovery
-- `webforge.help()` — list commands available on this website.
-- `webforge.search("text")` — search by command name, description, tag, or supported site.
-- `webforge.about("command")` — show one command's description and availability.
-- `webforge.list()` — return metadata for available commands.
+- `bf.help()` — list commands available on this website.
+- `bf.search("text")` — search by command name, description, tag, or supported site.
+- `bf.about("command")` — show one command's description and availability.
+- `bf.list()` — return metadata for available commands.
 
 ## Universal
-- `webforge.site()`
-- `webforge.inspect()`
-- `webforge.url()`
-- `webforge.elements()`
-- `webforge.find("CSS selector")`
-- `webforge.storage()`
-- `webforge.cookies()`
-- `webforge.network()`
-- `webforge.links()`
-- `webforge.images()`
-- `webforge.copyurl()`
+- `bf.site()`
+- `bf.inspect()`
+- `bf.url()`
+- `bf.elements()`
+- `bf.find("CSS selector")`
+- `bf.storage()`
+- `bf.cookies()`
+- `bf.network()`
+- `bf.links()`
+- `bf.images()`
+- `bf.copyurl()`
 
 ## Site-specific
-- GitHub: `webforge.github.repos()`
-- YouTube: `webforge.youtube.videos()`
-- Google: `webforge.google.results()`
-- Discord: `webforge.discord.info()`
-- Reddit: `webforge.reddit.posts()`
-- Stack Overflow: `webforge.stackoverflow.questions()`
+- GitHub: `bf.github.repos()`
+- YouTube: `bf.youtube.videos()`
+- Google: `bf.google.results()`
+- Discord: `bf.discord.info()`
+- Reddit: `bf.reddit.posts()`
+- Stack Overflow: `bf.stackoverflow.questions()`
 
 The exact results depend on what the website has rendered in the current tab.
