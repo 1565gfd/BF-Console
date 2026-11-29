@@ -1,6 +1,6 @@
 /*!
  * BF Console — Universal Web Toolkit
- * Version: 1.0.2
+ * Version: 1.0.3
  * License: MIT
  *
  * Load by pasting this file into the DevTools Console.
