@@ -2,6 +2,21 @@
 
 All notable changes to BitForge's Console are documented in this file.
 
+## [1.0.6] - 2026-11-29
+
+### Fixed
+- Prevented prototype pollution through custom command names such as `constructor.prototype.x`.
+- Rejected malformed command names (`a.`, `a..b`, `.a`) and names that shadow `Object.prototype` members (`toString`, `valueOf`, `constructor`, and similar) for both commands and aliases.
+- Made `bf.add()` atomic: a rejected call (for example, an alias that is already in use) no longer leaves a half-registered command.
+- Prevented custom commands from attaching to built-in commands, aliases, or non-namespace values (for example `help.sub` or `version.sub`).
+- Showed clear error messages instead of a raw `TypeError` when a command name conflicts with an existing value.
+- Made `bf.add()` tolerate `null` or non-object options and non-string `tags`/`sites` entries.
+
+### Changed
+- Commands, namespaces, and aliases exposed on `bf` are now read-only and non-deletable, so the page cannot desynchronize them from the command registry.
+- Namespace objects such as `bf.github` no longer have a prototype.
+- Added regression tests for all of the above. Updated the runtime and package version to `1.0.6`.
+
 ## [1.0.5] - 2026-11-29
 
 ### Added

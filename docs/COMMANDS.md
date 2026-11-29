@@ -37,6 +37,8 @@ The exact results depend on what the website has rendered in the current tab.
 - `bf.alias("x", "inspect")` — create a short alias for an existing command.
 - `bf.command("x", ...args)` — execute a command by its full name or alias.
 
+Naming rules: command names are letters, numbers, and underscores, optionally grouped with dots (`tools.ping`); each part must start with a letter. Names that are already used, belong to a built-in command or alias, or match JavaScript object internals (`toString`, `constructor`, `__proto__`, and similar) are rejected, and a rejected call changes nothing.
+
 ```js
 bf.add("hello", () => "Hello!", { description: "Example command", alias: "h" });
 bf.h();
