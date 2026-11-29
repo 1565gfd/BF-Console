@@ -111,6 +111,10 @@
     return sanitizeUrl(source);
   }
 
+  function sanitizeOptionalUrl(rawUrl) {
+    return rawUrl ? sanitizeUrl(rawUrl) : "";
+  }
+
   function getStorageKeys(storageName) {
     try {
       const storage = window[storageName];
@@ -316,7 +320,7 @@
     const videos = [...document.querySelectorAll("ytd-video-renderer, ytd-rich-item-renderer, ytd-compact-video-renderer")]
       .map(element => ({
         title: safeText(element.querySelector("#video-title")?.textContent),
-        url: sanitizeUrl(element.querySelector("a#thumbnail")?.href || element.querySelector("#video-title")?.href || "")
+        url: sanitizeOptionalUrl(element.querySelector("a#thumbnail")?.href || element.querySelector("#video-title")?.href)
       })).filter(video => video.url);
     table(videos);
     return videos;
@@ -345,7 +349,7 @@
     const posts = [...document.querySelectorAll("shreddit-post, article")]
       .map(element => ({
         title: safeText(element.getAttribute("post-title") || element.querySelector("h3")?.innerText),
-        url: sanitizeUrl(element.getAttribute("permalink") || element.querySelector('a[href*="/comments/"]')?.href || "")
+        url: sanitizeOptionalUrl(element.getAttribute("permalink") || element.querySelector('a[href*="/comments/"]')?.href)
       })).filter(post => post.title || post.url);
     table(posts);
     return posts;
@@ -355,7 +359,7 @@
     const questions = [...document.querySelectorAll(".s-post-summary")]
       .map(element => ({
         title: safeText(element.querySelector(".s-link")?.innerText),
-        url: sanitizeUrl(element.querySelector(".s-link")?.href || "")
+        url: sanitizeOptionalUrl(element.querySelector(".s-link")?.href)
       })).filter(question => question.title && question.url);
     table(questions);
     return questions;
