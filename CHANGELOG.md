@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to BF Console are documented in this file.
+All notable changes to BitForge's Console are documented in this file.
 
 ## [1.0.3] - 2026-11-29
 
