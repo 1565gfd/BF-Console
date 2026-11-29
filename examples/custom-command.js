@@ -1,15 +1,15 @@
-// Example: add this inside src/bf-console.js before `const api = { ... }`.
-register(
-  "hello",
-  "Print a friendly message",
-  () => console.log("Hello from BitForge's Console!"),
-  { tags: ["example", "demo"] }
-);
+// Add custom commands directly in the browser DevTools Console.
+bf.add("hello", () => console.log("Hello from BitForge's Console!"), {
+  description: "Print a friendly message",
+  tags: ["example", "demo"],
+  alias: "h"
+});
 
-// Example site-specific command:
-register(
-  "github.mycheck",
-  "Show the current GitHub path",
-  () => console.log(location.pathname),
-  { sites: ["github"], tags: ["github", "example"] }
-);
+// All three calls execute the same command:
+bf.hello();
+bf.h();
+bf.command("h");
+
+// Create an alias for a built-in command:
+bf.alias("i", "inspect");
+bf.i();
