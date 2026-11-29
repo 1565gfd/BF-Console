@@ -1,6 +1,6 @@
 {
-  "name": "webforge-console",
-  "version": "1.0.4",
+  "name": "bf-console",
+  "version": "1.0.3",
   "private": true,
   "description": "Universal Web Toolkit for DevTools",
   "scripts": {
