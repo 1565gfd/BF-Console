@@ -1,8 +1,8 @@
-// Example: add this inside src/webforge-console.js before `const api = { ... }`.
+// Example: add this inside src/bf-console.js before `const api = { ... }`.
 register(
   "hello",
   "Print a friendly message",
-  () => console.log("Hello from WebForge Console!"),
+  () => console.log("Hello from BF Console!"),
   { tags: ["example", "demo"] }
 );
 
