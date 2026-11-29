@@ -1,6 +1,6 @@
 /*!
  * BitForge's Console — Universal Web Toolkit
- * Version: 1.0.5
+ * Version: 1.0.6
  * License: MIT
  *
  * Load by pasting this file into the DevTools Console.
@@ -9,7 +9,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.0.5";
+  const VERSION = "1.0.6";
   const GLOBAL_KEY = "__BF_CONSOLE__";
 
   // Never overwrite globals that may belong to the website.
@@ -35,21 +35,81 @@
   const registry = new Map();
   const aliases = new Map();
 
+  // Namespace objects (for example bf.github) are created by this script only.
+  // They have no prototype, so inherited names can never be mistaken for commands.
+  const namespaces = new WeakSet();
+  const NAME_SEGMENT = /^[a-z][a-z0-9_]*$/i;
+  const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+
   function resolveCommandName(name) {
     const key = String(name || "");
     return aliases.get(key) || key;
+  }
+
+  function createNamespace() {
+    const namespace = Object.create(null);
+    namespaces.add(namespace);
+    return namespace;
+  }
+
+  function defineValue(target, key, value) {
+    Object.defineProperty(target, key, { value, enumerable: true, writable: false, configurable: false });
+  }
+
+  // Every command or alias name segment must be a plain identifier that cannot
+  // shadow anything inherited from Object.prototype (toString, constructor, __proto__, ...).
+  function assertSafeSegment(segment, label) {
+    if (!NAME_SEGMENT.test(segment)) {
+      throw new TypeError(`${label} must be a plain identifier (a letter followed by letters, numbers, or underscores): "${segment}"`);
+    }
+    if (segment in Object.prototype || segment === "prototype") {
+      throw new Error(`BF name is reserved: ${segment}`);
+    }
+  }
+
+  function parseCommandName(name) {
+    const commandName = String(name ?? "").trim();
+    const parts = commandName.split(".");
+    for (const part of parts) assertSafeSegment(part, "Command name segments");
+    return { commandName, parts };
+  }
+
+  // Check, without changing anything, that a command can be exposed as bf.<name>.
+  function assertExposable(parts, commandName) {
+    if (registry.has(commandName) || aliases.has(commandName)) {
+      throw new Error("BF command name is already in use: " + commandName);
+    }
+    let target = api;
+    for (let index = 0; index < parts.length - 1; index += 1) {
+      const part = parts[index];
+      if (!hasOwn(target, part)) return; // The rest of the path is free.
+      target = target[part];
+      if (!namespaces.has(target)) {
+        throw new Error(`BF command name conflicts with existing "${parts.slice(0, index + 1).join(".")}": ${commandName}`);
+      }
+    }
+    if (hasOwn(target, parts[parts.length - 1])) {
+      throw new Error("BF command name is already in use: " + commandName);
+    }
+  }
+
+  function assertAliasFree(alias, extraReservedNames = []) {
+    assertSafeSegment(alias, "Alias");
+    if (hasOwn(api, alias) || registry.has(alias) || aliases.has(alias) || extraReservedNames.includes(alias)) {
+      throw new Error("BF alias is already in use: " + alias);
+    }
   }
 
   function exposeCommand(name) {
     const parts = name.split(".");
     let target = api;
     for (const part of parts.slice(0, -1)) {
-      if (!(part in target)) target[part] = {};
+      if (!hasOwn(target, part)) defineValue(target, part, createNamespace());
       target = target[part];
     }
     const action = parts[parts.length - 1];
-    if (action in target) return;
-    target[action] = (...args) => api.run(name, ...args);
+    if (hasOwn(target, action)) return;
+    defineValue(target, action, (...args) => api.run(name, ...args));
   }
 
   function register(name, description, handler, options = {}) {
@@ -427,28 +487,34 @@
       return api.run(name, ...args);
     },
     alias(shortName, targetName) {
-      const alias = String(shortName || "").trim();
+      const alias = String(shortName ?? "").trim();
       const target = resolveCommandName(targetName);
-      if (!/^[a-z][a-z0-9_]*$/i.test(alias)) throw new TypeError("Alias must be a short identifier using letters, numbers, or underscores.");
-      if (alias in api || registry.has(alias) || aliases.has(alias)) throw new Error("BF alias is already in use: " + alias);
+      assertAliasFree(alias);
       if (!registry.has(target)) throw new Error("BF command not found: " + targetName);
       aliases.set(alias, target);
-      Object.defineProperty(api, alias, { configurable: true, enumerable: true, writable: false, value: (...args) => api.run(alias, ...args) });
+      defineValue(api, alias, (...args) => api.run(alias, ...args));
       return { alias, command: target };
     },
-    add(name, handler, options = {}) {
-      const commandName = String(name || "").trim();
-      if (!/^[a-z][a-z0-9_.]*$/i.test(commandName)) throw new TypeError("Command name must use letters, numbers, underscores, and optional dot groups.");
+    add(name, handler, options) {
+      // Validate everything first so a rejected call never leaves a half-registered command.
+      const { commandName, parts } = parseCommandName(name);
       if (typeof handler !== "function") throw new TypeError("Command handler must be a function.");
-      const parts = commandName.split("."); let target = api;
-      for (const part of parts.slice(0, -1)) { if (!(part in target)) target = {}; else target = target[part]; }
-      if (parts[parts.length - 1] in target || registry.has(commandName)) throw new Error("BF command name is already in use: " + commandName);
-      const description = safeText(options.description || ("Custom command: " + commandName), 160);
-      register(commandName, description, handler, { sites: Array.isArray(options.sites) && options.sites.length ? options.sites : ["all"], tags: Array.isArray(options.tags) ? options.tags : ["custom"] });
+      const settings = options && typeof options === "object" ? options : {};
+      assertExposable(parts, commandName);
+      const alias = settings.alias === undefined || settings.alias === null || settings.alias === ""
+        ? null
+        : String(settings.alias).trim();
+      if (alias !== null) assertAliasFree(alias, [parts[0]]);
+
+      const description = safeText(settings.description || ("Custom command: " + commandName), 160);
+      register(commandName, description, handler, {
+        sites: Array.isArray(settings.sites) && settings.sites.length ? settings.sites.map(String) : ["all"],
+        tags: Array.isArray(settings.tags) ? settings.tags.map(String) : ["custom"]
+      });
       exposeCommand(commandName);
-      if (options.alias) api.alias(options.alias, commandName);
+      if (alias !== null) api.alias(alias, commandName);
       console.info("[BitForge's Console] Custom command added: bf." + commandName + "()");
-      return { name: commandName, description, alias: options.alias || null };
+      return { name: commandName, description, alias };
     }
   };
 

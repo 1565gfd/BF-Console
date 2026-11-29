@@ -167,7 +167,7 @@ test("runtime source contains English-only text", () => {
 
 test("runtime exposes the expected version and public API", () => {
   const { context } = boot();
-  assert.equal(context.bf.version, "1.0.5");
+  assert.equal(context.bf.version, "1.0.6");
   for (const method of ["help", "search", "about", "run", "list"]) {
     assert.equal(typeof context.bf[method], "function");
   }
@@ -322,4 +322,100 @@ test("invalid aliases and duplicate names are rejected", () => {
   assert.throws(() => context.bf.alias("bad.name", "inspect"), /Alias must be/);
   assert.throws(() => context.bf.alias("help", "inspect"), /already in use/);
   assert.throws(() => context.bf.add("broken", "not a function"), /handler must be a function/);
+});
+test("command names cannot pollute or shadow Object.prototype", () => {
+  const { context } = boot();
+  const polluted = () => vm.runInContext("({}).pwn !== undefined", context);
+  for (const name of ["constructor.prototype.pwn", "__proto__.pwn", "constructor.pwn", "prototype.pwn", "toString", "valueOf", "hasOwnProperty"]) {
+    assert.throws(() => context.bf.add(name, () => 1), /reserved|plain identifier/, name);
+  }
+  assert.equal(polluted(), false);
+  assert.equal(context.bf.list().some(command => /pwn|toString|valueOf/.test(command.name)), false);
+});
+
+test("alias names cannot shadow Object.prototype members", () => {
+  const { context } = boot();
+  for (const alias of ["toString", "constructor", "valueOf", "hasOwnProperty", "__proto__", "prototype"]) {
+    assert.throws(() => context.bf.alias(alias, "inspect"), /reserved|plain identifier/, alias);
+  }
+  assert.equal(String(context.bf), "[object Object]");
+});
+
+test("malformed dotted command names are rejected", () => {
+  const { context } = boot();
+  for (const name of ["", " ", "a.", ".a", "a..b", "1abc", "a b", "a-b", "a.b-c"]) {
+    assert.throws(() => context.bf.add(name, () => 1), /plain identifier/, JSON.stringify(name));
+  }
+  assert.equal(context.bf.list().some(command => command.name.includes("..") || command.name.endsWith(".")), false);
+});
+
+test("custom commands cannot attach to built-in commands, aliases, or values", () => {
+  const { context } = boot();
+  context.bf.alias("gh", "inspect");
+  for (const name of ["help.sub", "inspect.sub", "gh.sub", "version.sub", "github.repos.sub"]) {
+    assert.throws(() => context.bf.add(name, () => 1), /conflicts with existing|already in use/, name);
+  }
+  assert.equal(typeof context.bf.help.sub, "undefined");
+  assert.equal(typeof context.bf.gh.sub, "undefined");
+});
+
+test("custom commands can extend namespaces and be called through them", () => {
+  const { context } = boot();
+  context.bf.add("tools.ping", () => "pong", { alias: "ping" });
+  context.bf.add("tools.pong", () => "ping");
+  assert.equal(context.bf.tools.ping(), "pong");
+  assert.equal(context.bf.ping(), "pong");
+  assert.equal(context.bf.command("tools.pong"), "ping");
+  context.bf.add("github.extra", () => "extra");
+  assert.equal(context.bf.github.extra(), "extra");
+  assert.equal(typeof context.bf.github.repos, "function");
+  assert.throws(() => context.bf.add("tools.ping", () => 1), /already in use/);
+  assert.throws(() => context.bf.add("tools", () => 1), /already in use/);
+});
+
+test("a rejected add() leaves no half-registered command", () => {
+  const { context } = boot();
+  const before = context.bf.list().length;
+  assert.throws(() => context.bf.add("mycmd", () => 1, { alias: "help" }), /already in use/);
+  assert.throws(() => context.bf.add("mycmd", () => 1, { alias: "bad.alias" }), /Alias must be/);
+  assert.throws(() => context.bf.add("grp.sub", () => 1, { alias: "grp" }), /already in use/);
+  assert.throws(() => context.bf.add("same", () => 1, { alias: "same" }), /already in use/);
+  assert.equal(context.bf.list().length, before);
+  assert.equal(typeof context.bf.mycmd, "undefined");
+  assert.equal(typeof context.bf.grp, "undefined");
+  assert.equal(typeof context.bf.same, "undefined");
+  // The names stay free after a rejected attempt.
+  context.bf.add("mycmd", () => "ok", { alias: "mc" });
+  assert.equal(context.bf.mc(), "ok");
+});
+
+test("aliases cannot collide with commands, namespaces, or other aliases", () => {
+  const { context } = boot();
+  context.bf.alias("i", "inspect");
+  assert.throws(() => context.bf.alias("i", "site"), /already in use/);
+  assert.throws(() => context.bf.alias("github", "inspect"), /already in use/);
+  assert.throws(() => context.bf.alias("run", "inspect"), /already in use/);
+  assert.throws(() => context.bf.alias("x", "missing"), /command not found/);
+  assert.throws(() => context.bf.add("i", () => 1), /already in use/);
+  assert.equal(context.bf.alias("i2", "i").command, "inspect");
+});
+
+test("commands and aliases cannot be overwritten or deleted from the page", () => {
+  const { context } = boot();
+  context.bf.add("keep", () => "original", { alias: "k" });
+  assert.throws(() => { context.bf.keep = () => "hijacked"; }, TypeError);
+  assert.throws(() => { context.bf.k = () => "hijacked"; }, TypeError);
+  assert.throws(() => { delete context.bf.keep; }, TypeError);
+  assert.equal(context.bf.keep(), "original");
+});
+
+test("add() tolerates missing or invalid options", () => {
+  const { context } = boot();
+  context.bf.add("a1", () => 1, null);
+  context.bf.add("a2", () => 2, "text");
+  context.bf.add("a3", () => 3, { tags: "nope", sites: [], description: "" });
+  const commands = context.bf.list().filter(command => /^a[123]$/.test(command.name));
+  assert.equal(commands.length, 3);
+  assert.deepEqual(Array.from(commands, command => command.tags[0]), ["custom", "custom", "custom"]);
+  assert.deepEqual(Array.from(commands, command => command.sites[0]), ["all", "all", "all"]);
 });
