@@ -9,7 +9,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.0.2";
+  const VERSION = "1.0.3";
   const GLOBAL_KEY = "__BF_CONSOLE__";
 
   // Never overwrite globals that may belong to the website.
