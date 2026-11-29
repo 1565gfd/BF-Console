@@ -1,4 +1,4 @@
-# Manual smoke tests
+# Manual smoke tests\n\nAutomated regression tests are in `tests/bf-console.test.js`. Run them with `npm test` (Node.js 20+). GitHub Actions runs the suite on pushes and pull requests.
 
 Run the library on a generic website and each supported website.
 
@@ -15,3 +15,4 @@ Run the library on a generic website and each supported website.
 - [ ] Site-specific commands are hidden on unrelated domains.
 - [ ] Unsupported site-specific commands are rejected with a warning.
 - [ ] Reloading the page requires loading the script again.
+\n- [ ] URL outputs redact common sensitive query parameters.\n- [ ] Storage access errors are isolated per storage object.\n- [ ] Existing `window.bf` and `window.__BF_CONSOLE__` globals are not overwritten.\n
