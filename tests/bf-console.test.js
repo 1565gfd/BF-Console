@@ -145,6 +145,21 @@ test("unknown commands are handled without throwing", () => {
 });
 
 
+test("inline image data is abbreviated in console results", () => {
+  const { context } = boot();
+  context.document.images = [{
+    currentSrc: "data:image/jpeg;base64,VERY_LONG_IMAGE_PAYLOAD",
+    src: "data:image/jpeg;base64,VERY_LONG_IMAGE_PAYLOAD",
+    alt: "inline",
+    naturalWidth: 20,
+    naturalHeight: 20,
+    complete: true
+  }];
+  const result = context.bf.images();
+  assert.equal(result[0].src, "data:image/jpeg;base64,[omitted]");
+  assert.doesNotMatch(JSON.stringify(result), /VERY_LONG_IMAGE_PAYLOAD/);
+});
+
 test("runtime source contains English-only text", () => {
   assert.doesNotMatch(source, /[\u0400-\u04FF]/u);
 });
@@ -152,7 +167,7 @@ test("runtime source contains English-only text", () => {
 
 test("runtime exposes the expected version and public API", () => {
   const { context } = boot();
-  assert.equal(context.bf.version, "1.0.2");
+  assert.equal(context.bf.version, "1.0.3");
   for (const method of ["help", "search", "about", "run", "list"]) {
     assert.equal(typeof context.bf[method], "function");
   }
@@ -220,11 +235,14 @@ test("SPA hash-route query credentials are redacted", () => {
 
 test("unrelated parameter names containing sensitive substrings are preserved", () => {
   const { context } = boot({
-    href: "https://example.com/search?zipcode=12345&view=map"
+    href: "https://example.com/search?zipcode=12345&author=avi&accessToken=CAMEL_SECRET&view=map"
   });
   const result = context.bf.url();
   assert.match(result.search, /zipcode=12345/);
-  assert.doesNotMatch(result.search, /REDACTED/);
+  assert.match(result.search, /author=avi/);
+  assert.doesNotMatch(result.search, /CAMEL_SECRET/);
+  assert.match(result.search, /accessToken=%5BREDACTED%5D/);
+  assert.doesNotMatch(result.search, /REDACTED.*zipcode/);
 });
 
 test("GitHub repository command redacts credentials in repository links", () => {
