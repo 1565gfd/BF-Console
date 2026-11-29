@@ -1,6 +1,6 @@
 # Manual Smoke Tests
 
-Automated regression tests are in `tests/webforge-console.test.js`. Run them with `npm test` using Node.js 20 or later. GitHub Actions runs the automated suite on pushes and pull requests.
+Automated regression tests are in `tests/bf-console.test.js`. Run them with `npm test` using Node.js 20 or later. GitHub Actions runs the automated suite on pushes and pull requests.
 
 Run WebForge Console on a generic website and on each supported website.
 
