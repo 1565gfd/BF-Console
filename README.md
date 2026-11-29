@@ -8,7 +8,7 @@ BitForge's Console provides:
 - universal read-only page inspection commands;
 - site-specific command packs for supported websites;
 - searchable command discovery;
-- a simple registry for adding your own commands.
+- a runtime command registry, custom commands, and short command aliases.
 
 > BitForge's Console is a browser-page helper, not a browser extension. Paste the script again after a page reload or when you navigate to another site.
 
@@ -150,38 +150,38 @@ These commands are available only on matching hostnames:
 
 Site commands inspect the DOM already rendered in the current tab. Website redesigns may require updating selectors.
 
-## Add a command
+## Add commands at runtime
 
-In `src/bf-console.js`, add a `register(...)` call before the `const api = { ... }` section:
+You can add commands directly from DevTools without editing the source file:
 
 ```js
-register(
-  "hello",
-  "Print a friendly message",
-  () => console.log("Hello from BitForge's Console!"),
-  { tags: ["example", "demo"] }
-);
+bf.add("hello", () => console.log("Hello from BitForge's Console!"), {
+  description: "Print a friendly message",
+  tags: ["example", "demo"],
+  alias: "h"
+});
 ```
 
-It becomes available as:
+Run the new command by its full name or short alias:
 
 ```js
 bf.hello()
-bf.search("demo")
+bf.h()
+bf.command("h")
 ```
 
-For a site-specific command, pass a `sites` option:
+Create an alias for a built-in command:
 
 ```js
-register(
-  "github.mycheck",
-  "A GitHub-only check",
-  () => console.log(location.pathname),
-  { sites: ["github"], tags: ["github", "example"] }
-);
+bf.alias("i", "inspect");
+bf.i();
+bf.command("i");
 ```
 
-Then call `bf.github.mycheck()` on GitHub.
+`bf.add(name, handler, options)` accepts optional `description`, `tags`, `sites`, and `alias` metadata.
+`bf.alias(shortName, commandName)` creates an alias for an existing command. `bf.command(name, ...args)` runs a command by its full name or alias.
+
+Custom commands and aliases exist only in the current page session and are cleared when the page reloads. Alias names cannot overwrite existing API methods.
 
 ## Security model
 
