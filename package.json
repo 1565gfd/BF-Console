@@ -1,6 +1,6 @@
 {
   "name": "bf-console",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "BitForge's Console — Universal Web Toolkit",
   "scripts": {
