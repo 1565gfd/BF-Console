@@ -10,10 +10,11 @@
   "use strict";
 
   const VERSION = "1.0.4";
-  const GLOBAL_KEY = "__BF_CONSOLE__";
+  const GLOBAL_KEY = "__WEBFORGE_CONSOLE__";
+  const LEGACY_GLOBAL_KEY = "__BF_CONSOLE__";
 
   // Never overwrite globals that may belong to the website.
-  if ("bf" in window || GLOBAL_KEY in window) {
+  if ("webforge" in window || "bf" in window || GLOBAL_KEY in window || LEGACY_GLOBAL_KEY in window) {
     console.warn("[WebForge Console] Installation aborted: window.bf or window.__BF_CONSOLE__ is already in use.");
     return;
   }
@@ -35,7 +36,7 @@
   const registry = new Map();
 
   function register(name, description, handler, options = {}) {
-    if (registry.has(name)) throw new Error(`Duplicate BF command: ${name}`);
+    if (registry.has(name)) throw new Error(`Duplicate WebForge command: ${name}`);
     registry.set(name, {
       name,
       description,
@@ -136,13 +137,13 @@
 
   register("help", "List commands available on this website", () => {
     const rows = [...registry.values()].filter(isAvailable).map(command => ({
-      command: `bf.${command.name}()`,
+      command: `webforge.${command.name}()`,
       description: command.description,
       tags: command.tags.join(", ")
     }));
     console.info(`WebForge Console v${VERSION} · site: ${detectedSite}`);
     table(rows);
-    console.info('Search: bf.search("term") · Details: bf.about("command")');
+    console.info('Search: webforge.search("term") · Details: webforge.about("command")');
     return rows;
   }, { tags: ["help", "documentation"] });
 
@@ -152,7 +153,7 @@
       !q || [command.name, command.description, ...command.tags, ...command.sites]
         .join(" ").toLowerCase().includes(q)
     ).map(command => ({
-      command: `bf.${command.name}()`,
+      command: `webforge.${command.name}()`,
       description: command.description,
       tags: command.tags.join(", ")
     }));
@@ -166,7 +167,7 @@
       return null;
     }
     const result = {
-      command: `bf.${command.name}()`,
+      command: `webforge.${command.name}()`,
       description: command.description,
       sites: command.sites.join(", "),
       tags: command.tags.join(", ")
@@ -227,7 +228,7 @@
 
   register("find", "Find elements using a CSS selector", selector => {
     if (!selector) {
-      console.info('Example: bf.find("button.primary")');
+      console.info('Example: webforge.find("button.primary")');
       return [];
     }
     try {
@@ -390,7 +391,7 @@
     run(name, ...args) {
       const command = registry.get(String(name));
       if (!command || !isAvailable(command)) {
-        console.warn(`[WebForge Console] Command "${name}" not found or unavailable on this website. Try bf.search("${name}").`);
+        console.warn(`[WebForge Console] Command "${name}" not found or unavailable on this website. Try webforge.search("${name}").`);
         return undefined;
       }
       return command.handler(...args);
@@ -421,6 +422,6 @@
 
   console.info(`%cWebForge Console v${VERSION} loaded`, "color:#7c9cff;font-weight:bold;font-size:14px");
   console.info(`Detected site: ${detectedSite} (${hostname})`);
-  console.info('Run bf.help() to list commands or bf.search("term") to search.');
+  console.info('Run webforge.help() to list commands or webforge.search("term") to search.');
 })();
 
